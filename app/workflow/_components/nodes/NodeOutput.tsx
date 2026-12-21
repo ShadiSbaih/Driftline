@@ -13,8 +13,9 @@ export default function NodeOutput({ param }: { param: TaskParam }) {
         type="source"
         position={Position.Right}
         id={param.name}
+        title={`${param.name} (${param.type})`}
         className={cn(
-          "!w-4 !h-4 !border-2 !border-background !-right-2",
+          "!h-4 !w-4 !-right-2 !cursor-crosshair !border-2 !border-background transition-transform hover:scale-125",
           colorForHandle[param.type]
         )}
       />

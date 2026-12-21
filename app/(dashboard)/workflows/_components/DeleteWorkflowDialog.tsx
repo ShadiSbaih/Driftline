@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
+import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import {
   AlertDialog,
@@ -28,29 +29,30 @@ export default function DeleteWorkflowDialog({
   workflowId: string;
 }) {
   const [confirmText, setConfirmText] = useState("");
+  const toastId = `delete-workflow-${workflowId}`;
 
   const deleteMutation = useMutation({
-    mutationFn: deleteWorkflow,
+    mutationFn: (id: string) => deleteWorkflow(id),
     onSuccess: () => {
-      toast.success("Workflow deleted successfully", {
-        id: workflowId,
-      });
+      toast.success("Workflow deleted successfully", { id: toastId });
       setConfirmText("");
       setOpen(false);
     },
-    onError: () => {
-      toast.error("Something went wrong", { id: workflowId });
+    onError: (error) => {
+      toast.error(
+        error instanceof Error ? error.message : "Failed to delete workflow",
+        { id: toastId }
+      );
     },
   });
 
   return (
     <AlertDialog
       open={open}
-      onOpenChange={(open) => {
-        // Reset the confirmation text whenever the dialog closes/cancels,
-        // so a stale typed name never enables Delete on a later open.
-        if (!open) setConfirmText("");
-        setOpen(open);
+      onOpenChange={(nextOpen) => {
+        if (deleteMutation.isPending) return;
+        if (!nextOpen) setConfirmText("");
+        setOpen(nextOpen);
       }}
     >
       <AlertDialogContent>
@@ -58,19 +60,25 @@ export default function DeleteWorkflowDialog({
           <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
           <AlertDialogDescription>
             If you delete this workflow you will not be able to recover it.
-            <div className="flex flex-col py-4 gap-2">
-              <p>
-                If you are sure, enter <b>{workflowName}</b> to confirm:
-              </p>
-              <Input
-                value={confirmText}
-                onChange={(e) => setConfirmText(e.target.value)}
-              />
-            </div>
           </AlertDialogDescription>
         </AlertDialogHeader>
+        <div className="flex flex-col gap-2 py-2 text-sm text-muted-foreground">
+          <p>
+            If you are sure, enter{" "}
+            <b className="select-all break-all text-foreground">{workflowName}</b>{" "}
+            to confirm:
+          </p>
+          <Input
+            value={confirmText}
+            disabled={deleteMutation.isPending}
+            aria-label="Confirm workflow name"
+            placeholder={workflowName}
+            onChange={(e) => setConfirmText(e.target.value)}
+          />
+        </div>
         <AlertDialogFooter>
           <AlertDialogCancel
+            disabled={deleteMutation.isPending}
             onClick={() => {
               setConfirmText("");
             }}
@@ -79,16 +87,15 @@ export default function DeleteWorkflowDialog({
           </AlertDialogCancel>
           <AlertDialogAction
             disabled={confirmText !== workflowName || deleteMutation.isPending}
-            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            className="gap-2 bg-destructive text-destructive-foreground hover:bg-destructive/90"
             onClick={(e) => {
-              // Prevent the dialog closing before the mutation settles;
-              // the mutation's onSuccess closes it.
               e.preventDefault();
-              toast.loading("Deleting workflow", { id: workflowId });
+              toast.loading("Deleting workflow", { id: toastId });
               deleteMutation.mutate(workflowId);
             }}
           >
-            Delete
+            {deleteMutation.isPending && <Loader2 className="size-4 animate-spin" />}
+            {deleteMutation.isPending ? "Deleting..." : "Delete"}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

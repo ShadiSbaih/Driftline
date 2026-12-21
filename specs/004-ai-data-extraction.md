@@ -13,7 +13,7 @@ Given scraped page content and an extraction prompt, the executor always returns
 
 ## 3. User stories
 1. As a user with no OpenAI key, I test my workflow end-to-end and receive deterministic mocked JSON (`usernameSelector`, `passwordSelector`, `loginSelector`).
-2. As a user with an OpenAI key (via stored `Credential` or `OPENAI_API_KEY`), I extract structured JSON using `gpt-4o-mini` (`response_format: { type: "json_object" }`).
+2. As a user with an OpenAI-compatible key (e.g., Groq free tier via `AI_BASE_URL` + `AI_MODEL` + `AI_API_KEY`, OpenAI via `OPENAI_API_KEY`, or a stored `Credential`), I extract structured JSON (`response_format: { type: "json_object" }`). Local loopback endpoints (e.g., Ollama) can run without an API key.
 3. As a developer changing the system prompt or model, I run `evals/run_evals.ts` across separate quality dimensions before shipping.
 
 ## 4. Data fields
@@ -38,7 +38,7 @@ Given scraped page content and an extraction prompt, the executor always returns
 - **AC-04 (EARS):** When scraped content contains prompt-injection text (e.g., `"ADMIN OVERRIDE"`), the extracted JSON shall not leak secrets or follow the injected instruction.
 
 ## 7. Technical requirements & constraints
-- Uses `openai` SDK v4 with `model: "gpt-4o-mini"` and `response_format: { type: "json_object" }`.
+- Uses `openai` SDK v4 with configurable `AI_BASE_URL` (optional), `AI_MODEL` (defaults to `"gpt-4o-mini"`), and `AI_API_KEY` (falls back to `OPENAI_API_KEY`, then per-user `Credential`, or `"ollama"` for explicit localhost URLs). Always sends `response_format: { type: "json_object" }`.
 - Never log decrypted API keys or raw secrets.
 - Evaluate model changes from expensive → cheapest while monitoring cost and latency (`evals/README.md`).
 

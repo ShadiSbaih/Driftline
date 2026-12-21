@@ -5,7 +5,7 @@ import parser from "cron-parser";
 import cronstrue from "cronstrue";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Calendar, Clock, TriangleAlert } from "lucide-react";
+import { Calendar, Clock, Loader2, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -15,9 +15,10 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import CustomDialogHeader from "@/components/CustomDialogHeader";
 import { cn } from "@/lib/utils";
-import { WorkflowStatus, type WorkflowStatusType } from "@/types/workflow";
+import { WorkflowStatus } from "@/types/workflow";
 import { updateWorkflowCron } from "@/actions/workflows/updateWorkflowCron";
 import { removeWorkflowSchedule } from "@/actions/workflows/removeWorkflowSchedule";
 
@@ -30,7 +31,6 @@ export default function SchedulerDialog({
 }: {
   workflowId: string;
   cron: string | null;
-  // Plain string: Prisma/SQLite stores Workflow.status as a String column.
   status: string;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -39,15 +39,20 @@ export default function SchedulerDialog({
   const open = controlledOpen ?? internalOpen;
   const setOpen = controlledOnOpenChange ?? setInternalOpen;
 
-  // Key-forced re-render after a save/remove, so the dialog re-reads
-  // the saved cron from props instead of showing stale local state.
   const [dialogKey, setDialogKey] = useState(0);
-
   const [cronInput, setCronInput] = useState(cron ?? "");
   const [validCron, setValidCron] = useState(false);
   const [readableCron, setReadableCron] = useState("");
+  const toastId = `cron-${workflowId}`;
+
+  const isEmpty = cronInput.trim() === "";
 
   useEffect(() => {
+    if (isEmpty) {
+      setValidCron(false);
+      setReadableCron("");
+      return;
+    }
     try {
       parser.parseExpression(cronInput);
       setValidCron(true);
@@ -56,36 +61,41 @@ export default function SchedulerDialog({
       setValidCron(false);
       setReadableCron("");
     }
-  }, [cronInput]);
+  }, [cronInput, isEmpty]);
 
   const updateMutation = useMutation({
-    mutationFn: updateWorkflowCron,
+    mutationFn: (vars: { id: string; cron: string }) => updateWorkflowCron(vars),
     onSuccess: () => {
-      toast.success("Schedule updated successfully", { id: "cron" });
+      toast.success("Schedule updated successfully", { id: toastId });
       setDialogKey((k) => k + 1);
       setOpen(false);
     },
-    onError: () => {
-      toast.error("Something went wrong", { id: "cron" });
+    onError: (error) => {
+      toast.error(
+        error instanceof Error ? error.message : "Failed to update schedule",
+        { id: toastId }
+      );
     },
   });
 
   const removeMutation = useMutation({
-    mutationFn: removeWorkflowSchedule,
+    mutationFn: (id: string) => removeWorkflowSchedule(id),
     onSuccess: () => {
-      toast.success("Schedule removed successfully", { id: "cron" });
+      toast.success("Schedule removed successfully", { id: toastId });
       setCronInput("");
       setDialogKey((k) => k + 1);
       setOpen(false);
     },
-    onError: () => {
-      toast.error("Something went wrong", { id: "cron" });
+    onError: (error) => {
+      toast.error(
+        error instanceof Error ? error.message : "Failed to remove schedule",
+        { id: toastId }
+      );
     },
   });
 
-  // Human-readable form of the saved cron for the trigger button.
-  // Guarded: a stored cron should always be valid, but a bad value
-  // must never crash the card.
+  const isPending = updateMutation.isPending || removeMutation.isPending;
+
   const savedCronReadable = useMemo(() => {
     if (!cron) return "";
     try {
@@ -95,91 +105,115 @@ export default function SchedulerDialog({
     }
   }, [cron]);
 
-  // Draft workflows cannot be scheduled — render nothing at all.
   if (status === WorkflowStatus.DRAFT) {
     return null;
   }
 
   return (
-    <Dialog key={dialogKey} open={open} onOpenChange={setOpen}>
+    <Dialog
+      key={dialogKey}
+      open={open}
+      onOpenChange={(nextOpen) => {
+        if (isPending) return;
+        if (!nextOpen) {
+          setCronInput(cron ?? "");
+        }
+        setOpen(nextOpen);
+      }}
+    >
       <DialogTrigger asChild>
-        <div className="flex items-center gap-2">
-          <Button
-            variant={cron ? "default" : "destructive"}
-            size="sm"
-            className="text-sm h-auto py-1 px-2"
-          >
-            <div className="flex items-center gap-1">
-              {cron ? (
-                <>
-                  <Clock className="h-3 w-3 mr-1" />
-                  {savedCronReadable}
-                </>
-              ) : (
-                <>
-                  <TriangleAlert className="h-3 w-3 mr-1" />
-                  Set schedule
-                </>
-              )}
-            </div>
-          </Button>
-        </div>
+        <Button
+          variant={cron ? "secondary" : "outline"}
+          size="sm"
+          className="mt-1 h-auto max-w-[260px] gap-1.5 px-2.5 py-1 text-xs font-medium"
+        >
+          {cron ? (
+            <>
+              <Clock className="size-3 shrink-0" />
+              <span className="truncate">{savedCronReadable}</span>
+            </>
+          ) : (
+            <>
+              <TriangleAlert className="size-3 shrink-0 text-gold" />
+              <span>Set schedule</span>
+            </>
+          )}
+        </Button>
       </DialogTrigger>
-      <DialogContent className="px-0">
+      <DialogContent className="gap-0 overflow-hidden p-0">
         <CustomDialogHeader
           icon={Calendar}
           title="Schedule workflow execution"
         />
-        <div className="p-6 space-y-4">
-          <p className="text-muted-foreground text-sm">
-            Specify a cron expression to schedule periodic workflow
-            execution. All times are in UTC.
+        <div className="space-y-4 p-6">
+          <p className="text-sm text-muted-foreground">
+            Specify a cron expression to schedule periodic workflow execution.
+            All times are in UTC.
           </p>
-          <Input
-            value={cronInput}
-            onChange={(e) => setCronInput(e.target.value)}
-            placeholder="e.g. * * * * *"
-          />
+          <div className="space-y-1.5">
+            <Label htmlFor={`cron-${workflowId}`} className="text-xs">
+              Cron expression
+            </Label>
+            <Input
+              id={`cron-${workflowId}`}
+              value={cronInput}
+              disabled={isPending}
+              onChange={(e) => setCronInput(e.target.value)}
+              placeholder="e.g. 0 9 * * *"
+            />
+          </div>
           <div
             className={cn(
-              "bg-accent rounded-md p-4 border text-sm",
-              validCron
-                ? "border-primary text-primary"
-                : "border-destructive text-destructive"
+              "rounded-md border p-3.5 text-sm",
+              isEmpty
+                ? "border-border bg-muted/40 text-muted-foreground"
+                : validCron
+                  ? "border-grass-green/40 bg-grass-green/10 text-heading-charcoal dark:text-foreground"
+                  : "border-alert-red/40 bg-alert-red/10 text-alert-red"
             )}
           >
-            {validCron ? readableCron : "Not a valid cron expression"}
+            {isEmpty
+              ? "Enter a cron expression to preview its schedule"
+              : validCron
+                ? readableCron
+                : "Not a valid cron expression"}
           </div>
           {cron && (
             <Button
               variant="outline"
-              className="w-full"
-              disabled={removeMutation.isPending}
+              className="w-full gap-2 text-alert-red hover:text-alert-red"
+              disabled={isPending}
               onClick={() => {
-                toast.loading("Removing schedule", { id: "cron" });
+                toast.loading("Removing schedule", { id: toastId });
                 removeMutation.mutate(workflowId);
               }}
             >
-              Remove current schedule
+              {removeMutation.isPending && (
+                <Loader2 className="size-4 animate-spin" />
+              )}
+              {removeMutation.isPending ? "Removing..." : "Remove current schedule"}
             </Button>
           )}
         </div>
-        <DialogFooter className="px-6 gap-2">
+        <DialogFooter className="gap-2 border-t border-border px-6 py-4">
           <DialogClose asChild>
-            <Button variant="secondary">Cancel</Button>
-          </DialogClose>
-          <DialogClose asChild>
-            <Button
-              className="w-full"
-              disabled={!validCron || updateMutation.isPending}
-              onClick={() => {
-                toast.loading("Saving", { id: "cron" });
-                updateMutation.mutate({ id: workflowId, cron: cronInput });
-              }}
-            >
-              Save
+            <Button variant="secondary" disabled={isPending}>
+              Cancel
             </Button>
           </DialogClose>
+          <Button
+            className="gap-2"
+            disabled={!validCron || isPending}
+            onClick={() => {
+              toast.loading("Saving schedule", { id: toastId });
+              updateMutation.mutate({ id: workflowId, cron: cronInput });
+            }}
+          >
+            {updateMutation.isPending && (
+              <Loader2 className="size-4 animate-spin" />
+            )}
+            {updateMutation.isPending ? "Saving..." : "Save"}
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

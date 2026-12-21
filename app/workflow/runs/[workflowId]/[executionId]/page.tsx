@@ -16,9 +16,14 @@ export default async function ExecutionViewerPage({
   }
 
   return (
-    <div className="flex flex-col h-full w-full overflow-hidden">
-      <TopBar workflow={workflow} hideButtons />
-      <section className="flex h-full overflow-hidden">
+    <div className="flex h-full min-h-0 w-full flex-1 flex-col overflow-hidden">
+      <TopBar
+        workflow={workflow}
+        title="Execution details"
+        subtitle={`Run ${params.executionId.slice(-8)} · ${workflow.name}`}
+        hideButtons
+      />
+      <section className="flex min-h-0 flex-1 overflow-hidden">
         <Suspense
           fallback={
             <div className="flex items-center justify-center w-full h-full">

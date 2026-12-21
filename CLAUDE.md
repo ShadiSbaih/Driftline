@@ -6,7 +6,7 @@
 ## What this project is
 
 Driftline is a personal, free visual web-scraping workflow builder (no billing, credits, or Stripe).
-Stack: Next.js 14.2.5 (App Router, TypeScript), Prisma 5.22 + SQLite, React Flow, Tailwind/shadcn, Puppeteer + Cheerio, optional Clerk auth, optional OpenAI (`gpt-4o-mini`).
+Stack: Next.js 14.2.5 (App Router, TypeScript), Prisma 5.22 + PostgreSQL (Neon), React Flow, Tailwind/shadcn, Puppeteer + Cheerio, optional Clerk auth, optional OpenAI-compatible AI (`AI_BASE_URL` / `AI_MODEL` / `AI_API_KEY`, default `gpt-4o-mini`).
 
 ## The 4 Brain Questions (routing)
 
@@ -31,7 +31,7 @@ Stack: Next.js 14.2.5 (App Router, TypeScript), Prisma 5.22 + SQLite, React Flow
 - `lib/workflow/task/` — 12 UI task definitions + `registry.tsx`.
 - `lib/workflow/executor/` — 12 server-only executors + `registry.ts`.
 - `lib/` — `auth.ts`, `encryption.ts`, `prisma.ts`, `log.ts`, `analytics/period.ts`.
-- `prisma/` — `schema.prisma` (6 SQLite models) + `migrations/`.
+- `prisma/` — `schema.prisma` (6 PostgreSQL / Neon models) + `migrations/`.
 - `schema/` — Zod input schemas (`workflows.ts`, `credential.ts`).
 - `types/` — Shared TS types (`task.ts`, `workflow.ts`, `executor.ts`, `appNode.ts`, `log.ts`, `analytics.ts`).
 - `scripts/` — `integration-test.ts` (end-to-end keyless test against local fixture server `127.0.0.1:3456`).
@@ -41,8 +41,9 @@ Stack: Next.js 14.2.5 (App Router, TypeScript), Prisma 5.22 + SQLite, React Flow
 
 - Workflow engine & registries: `.claude/rules/workflow-engine.md`
 - Security, SSRF, secrets & auth: `.claude/rules/security-boundaries.md`
-- Prisma & SQLite schema rules: `.claude/rules/database-and-migrations.md`
+- Prisma & PostgreSQL (Neon) schema rules: `.claude/rules/database-and-migrations.md`
 - Next.js / TypeScript conventions: `.claude/rules/code-conventions.md`
+- Design system & UI tokens: `.claude/rules/design-system.md` (source: `docs/DESIGN.md`)
 - Validation & eval requirements: `.claude/rules/testing-and-validation.md`
 - Release cycle & format: `docs/RELEASE.md`
 - Skills policy (slash-command only): `.claude/skills/skills.md`
@@ -60,9 +61,9 @@ Stack: Next.js 14.2.5 (App Router, TypeScript), Prisma 5.22 + SQLite, React Flow
 
 ## Boundaries
 
-- **Always:** enforce `userId` ownership in Server Actions; use invented test data only; run `npm run eval:code` after touching `extractDataWithAiExecutor.ts` or `executionPlan.ts`.
+- **Always:** enforce `userId` ownership in Server Actions; follow `.claude/rules/design-system.md` (`docs/DESIGN.md`) for UI changes; use invented test data only; run `npm run eval:code` after touching `extractDataWithAiExecutor.ts` or `executionPlan.ts`.
 - **Ask first:** adding a new dependency or file; changing `prisma/schema.prisma` or `migrations/`; changing `lib/workflow/urlGuard.ts`, `lib/encryption.ts`, or `lib/auth.ts`.
-- **Never:** read/commit `.env` or `.env.local` or hard-code secrets; edit `prisma/dev.db` directly; put real personal data in `evals/cases.json`; re-introduce Stripe/billing/credits (`ADR-004`).
+- **Never:** read/commit `.env` or `.env.local` or hard-code secrets; edit database tables or reset migrations directly; put real personal data in `evals/cases.json`; re-introduce Stripe/billing/credits (`ADR-004`).
 
 ## Definition of Done & when you finish a step
 

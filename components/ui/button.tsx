@@ -5,29 +5,29 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-semibold tracking-[-0.009em] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
         default:
-          "bg-primary text-primary-foreground shadow hover:bg-primary/90",
+          "bg-primary text-primary-foreground hover:bg-primary/90",
         destructive:
-          "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
+          "bg-destructive text-destructive-foreground hover:bg-destructive/90",
         outline:
-          "border border-input bg-background shadow-sm hover:bg-accent hover:text-accent-foreground",
+          "border border-border bg-card text-foreground surface-inset hover:bg-muted",
         secondary:
-          "bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80",
-        ghost: "hover:bg-accent hover:text-accent-foreground",
-        link: "text-primary underline-offset-4 hover:underline",
+          "bg-secondary text-secondary-foreground hover:bg-muted",
+        ghost: "font-medium text-heading-charcoal hover:bg-muted hover:text-ink-black dark:text-foreground dark:hover:text-foreground",
+        link: "rounded-none px-0 font-medium text-ember-orange underline underline-offset-4 hover:opacity-80",
         sidebarItem:
-          "w-full justify-start gap-2 text-muted-foreground hover:bg-accent hover:text-accent-foreground",
+          "w-full justify-start gap-2 rounded-card font-normal text-body-brown hover:bg-muted hover:text-heading-charcoal dark:text-muted-foreground dark:hover:text-foreground",
         sidebarActiveItem:
-          "w-full justify-start gap-2 bg-primary/10 font-medium text-primary hover:bg-primary/10 hover:text-primary",
+          "w-full justify-start gap-2 rounded-card bg-card font-medium text-ink-black surface-inset hover:bg-card dark:text-foreground",
       },
       size: {
         default: "h-9 px-4 py-2",
-        sm: "h-8 rounded-md px-3 text-xs",
-        lg: "h-10 rounded-md px-8",
+        sm: "h-8 px-3.5 text-xs",
+        lg: "h-10 px-6",
         icon: "h-9 w-9",
       },
     },

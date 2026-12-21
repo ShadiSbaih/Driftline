@@ -1,6 +1,7 @@
 "use client";
 
 import { useId } from "react";
+import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { cn } from "@/lib/utils";
 import {
@@ -30,34 +31,67 @@ export default function CredentialParam({
     queryKey: ["credentials"],
     queryFn: () => getCredentials(),
   });
+  const credentials = credentialsQuery.data ?? [];
 
   return (
-    <div className="space-y-1 w-full">
-      <Label htmlFor={id} className="text-xs flex">
+    <div className="nodrag nopan w-full space-y-1">
+      <Label htmlFor={id} className="flex text-xs">
         {param.name}
-        {param.required && <span className="text-red-500 ml-1">*</span>}
+        {param.required && <span className="ml-1 text-alert-red">*</span>}
       </Label>
       <Select
         value={value || undefined}
         onValueChange={updateValue}
-        disabled={disabled}
+        disabled={disabled || credentialsQuery.isLoading}
       >
         <SelectTrigger
           id={id}
-          className={cn(isInvalid && "bg-destructive/30 border-destructive")}
+          aria-invalid={isInvalid || undefined}
+          className={cn(
+            isInvalid && "border-alert-red bg-alert-red/10 focus-visible:ring-alert-red"
+          )}
         >
-          <SelectValue placeholder="Select a credential" />
+          <SelectValue
+            placeholder={
+              credentialsQuery.isLoading
+                ? "Loading credentials..."
+                : "Select a credential"
+            }
+          />
         </SelectTrigger>
-        <SelectContent>
-          {credentialsQuery.data?.map(
-            (credential: { id: string; name: string }) => (
+        <SelectContent className="nowheel">
+          {credentialsQuery.isError ? (
+            <div className="px-2 py-2 text-xs text-alert-red">
+              Failed to load credentials.{" "}
+              <button
+                type="button"
+                className="underline"
+                onClick={() => credentialsQuery.refetch()}
+              >
+                Retry
+              </button>
+            </div>
+          ) : credentials.length === 0 ? (
+            <div className="px-2 py-2 text-xs text-muted-foreground">
+              No credentials yet.{" "}
+              <Link href="/credentials" className="text-ember-orange underline">
+                Create one
+              </Link>
+            </div>
+          ) : (
+            credentials.map((credential: { id: string; name: string }) => (
               <SelectItem key={credential.id} value={credential.name}>
                 {credential.name}
               </SelectItem>
-            )
+            ))
           )}
         </SelectContent>
       </Select>
+      {isInvalid && (
+        <p className="text-[11px] text-alert-red">
+          Required — select a credential
+        </p>
+      )}
       {param.helperText && (
         <p className="text-xs text-muted-foreground">{param.helperText}</p>
       )}

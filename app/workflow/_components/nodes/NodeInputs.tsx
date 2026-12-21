@@ -11,7 +11,7 @@ export default function NodeInputs({
   task: WorkflowTask;
 }) {
   return (
-    <div className="flex flex-col divide-y gap-2">
+    <div className="flex flex-col divide-y divide-border">
       {task.inputs.map((input) => (
         <NodeInput key={input.name} nodeId={nodeId} param={input} />
       ))}

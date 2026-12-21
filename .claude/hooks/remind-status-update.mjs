@@ -7,6 +7,9 @@ import path from "node:path";
 
 const WATCH_PATTERNS = [
   /^specs\/.+\.md$/,
+  /^docs\/DESIGN\.md$/,
+  /^app\/globals\.css$/,
+  /^tailwind\.config\.ts$/,
   /^prisma\/schema\.prisma$/,
   /^lib\/workflow\/executeWorkflow\.ts$/,
   /^lib\/workflow\/executionPlan\.ts$/,

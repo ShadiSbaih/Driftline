@@ -21,8 +21,8 @@ import WorkflowActions from "./WorkflowActions";
 // yellow, PUBLISHED primary/green), not verified video code. Do not
 // treat these exact classes as canonical.
 const statusColors: Record<WorkflowStatus, string> = {
-  [WorkflowStatus.DRAFT]: "bg-yellow-400 text-yellow-600",
-  [WorkflowStatus.PUBLISHED]: "bg-primary text-primary-foreground",
+  [WorkflowStatus.DRAFT]: "bg-honey text-ink-black",
+  [WorkflowStatus.PUBLISHED]: "bg-mint text-ink-black",
 };
 
 export default function WorkflowCard({ workflow }: { workflow: Workflow }) {
@@ -32,40 +32,40 @@ export default function WorkflowCard({ workflow }: { workflow: Workflow }) {
   const [isSchedulerOpen, setIsSchedulerOpen] = useState(false);
 
   return (
-    <Card className="border border-separate shadow-sm rounded-lg overflow-hidden hover:shadow-md dark:shadow-primary/30 group/card">
-      <CardContent className="p-4 flex items-center justify-between">
-        <div className="flex items-center justify-between space-x-3">
+    <Card className="group/card overflow-hidden">
+      <CardContent className="flex flex-wrap items-center justify-between gap-4 p-5">
+        <div className="flex min-w-0 flex-1 items-center gap-3.5">
           <div
             className={cn(
-              "w-10 h-10 rounded-full flex items-center justify-center",
+              "flex h-10 w-10 shrink-0 items-center justify-center rounded-full",
               statusColors[workflow.status as WorkflowStatus]
             )}
           >
             {isDraft ? (
-              <FileText className="h-5 w-5" />
+              <FileText className="h-4 w-4" />
             ) : (
-              <Play className="h-5 w-5 text-white" />
+              <Play className="h-4 w-4" />
             )}
           </div>
-          <div>
-            <h3 className="text-base font-bold text-muted-foreground flex items-center">
-              <TooltipWrapper
-                content={workflow.description ?? workflow.name}
-                side="top"
+          <div className="min-w-0 flex-1">
+            <h3 className="flex min-w-0 items-center gap-2 text-[17px] font-medium tracking-[-0.013em] text-heading-charcoal dark:text-foreground">
+              <Link
+                href={`/workflow/editor/${workflow.id}`}
+                className="truncate underline-offset-4 hover:text-ember-orange hover:underline"
               >
-                <Link
-                  href={`/workflow/editor/${workflow.id}`}
-                  className="flex items-center hover:underline"
-                >
-                  {workflow.name}
-                </Link>
-              </TooltipWrapper>
+                {workflow.name}
+              </Link>
               {isDraft && (
-                <span className="ml-2 px-2 py-0.5 text-xs font-medium bg-yellow-100 text-yellow-800 rounded">
+                <span className="shrink-0 rounded-full bg-honey px-2.5 py-0.5 text-[11px] font-medium text-ink-black">
                   DRAFT
                 </span>
               )}
             </h3>
+            {workflow.description && (
+              <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">
+                {workflow.description}
+              </p>
+            )}
             <SchedulerDialog
               workflowId={workflow.id}
               cron={workflow.cron}
@@ -75,7 +75,7 @@ export default function WorkflowCard({ workflow }: { workflow: Workflow }) {
             />
           </div>
         </div>
-        <div className="flex items-center space-x-2">
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
           {!isDraft && (
             <RunButton
               workflowId={workflow.id}
@@ -86,7 +86,8 @@ export default function WorkflowCard({ workflow }: { workflow: Workflow }) {
             <Button
               variant="ghost"
               size="icon"
-              className="opacity-0 group-hover/card:opacity-100 transition-opacity"
+              aria-label="Duplicate workflow"
+              className="opacity-100 transition-opacity focus-visible:opacity-100 sm:opacity-0 sm:group-hover/card:opacity-100 sm:group-focus-within/card:opacity-100"
               onClick={() => setIsDuplicateOpen(true)}
             >
               <Copy className="h-4 w-4" />
@@ -103,6 +104,7 @@ export default function WorkflowCard({ workflow }: { workflow: Workflow }) {
             Edit
           </Link>
           <WorkflowActions
+            isDraft={isDraft}
             onDelete={() => setIsDeleteOpen(true)}
             onDuplicate={() => setIsDuplicateOpen(true)}
             onSchedule={() => setIsSchedulerOpen(true)}

@@ -46,13 +46,17 @@ export default function CreateWorkflowDialog({
   });
 
   const { mutate, isPending } = useMutation({
-    mutationFn: createWorkflow,
+    mutationFn: (values: createWorkflowSchemaType) => createWorkflow(values),
     onSuccess: () => {
       toast.success("Workflow created", { id: "create-workflow" });
       setOpen(false);
     },
-    onError: () => {
-      toast.error("Failed to create workflow", { id: "create-workflow" });
+    onError: (error) => {
+      console.error("createWorkflow failed:", error);
+      toast.error(
+        error instanceof Error ? error.message : "Failed to create workflow",
+        { id: "create-workflow" }
+      );
     },
   });
 
@@ -72,7 +76,7 @@ export default function CreateWorkflowDialog({
       <DialogTrigger asChild>
         <Button>{triggerText ?? "Create workflow"}</Button>
       </DialogTrigger>
-      <DialogContent className="px-0">
+      <DialogContent className="gap-0 overflow-hidden p-0">
         <CustomDialogHeader
           icon={Layers}
           title="Create workflow"

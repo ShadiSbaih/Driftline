@@ -1,5 +1,5 @@
-import { Layers } from "lucide-react";
 import { getWorkflowsForUser } from "@/actions/workflows/getWorkflowsForUser";
+import { EmptyStateArt } from "@/components/StorybookAccents";
 import type { Workflow } from "@/types/workflow";
 import CreateWorkflowDialog from "./CreateWorkflowDialog";
 import WorkflowCard from "./WorkflowCard";
@@ -9,15 +9,13 @@ export default async function UserWorkflows() {
 
   if (workflows.length === 0) {
     return (
-      <div className="flex flex-col gap-4 items-center justify-center">
-        <div className="rounded-full bg-accent w-20 h-20 flex items-center justify-center">
-          {/* The exact empty-state icon is not narrated in the notes;
-              Layers matches the create-workflow dialog icon. */}
-          <Layers className="h-10 w-10 text-muted-foreground" />
-        </div>
-        <div className="flex flex-col gap-1 text-center">
-          <p className="font-bold">No workflow created yet</p>
-          <p className="text-sm text-muted-foreground">
+      <div className="flex flex-col items-center justify-center gap-4 rounded-card bg-card px-8 py-14 text-center surface-inset">
+        <EmptyStateArt variant="workflows" />
+        <div className="flex flex-col gap-1">
+          <p className="text-[19px] font-medium tracking-[-0.016em] text-heading-charcoal dark:text-foreground">
+            No workflow created yet
+          </p>
+          <p className="text-[15px] text-body-brown dark:text-muted-foreground">
             Click the button below to create your first workflow
           </p>
         </div>
@@ -27,7 +25,7 @@ export default async function UserWorkflows() {
   }
 
   return (
-    <div className="grid grid-cols-1 gap-4">
+    <div className="grid grid-cols-1 gap-3">
       {workflows.map((workflow: Workflow) => (
         <WorkflowCard key={workflow.id} workflow={workflow} />
       ))}

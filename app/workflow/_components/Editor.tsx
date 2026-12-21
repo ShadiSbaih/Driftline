@@ -10,9 +10,9 @@ export default function Editor({ workflow }: { workflow: Workflow }) {
   return (
     <FlowValidationProvider>
       <ReactFlowProvider>
-        <div className="flex flex-col w-full h-full overflow-hidden">
+        <div className="flex min-h-0 w-full flex-1 flex-col overflow-hidden">
           <TopBar workflow={workflow} />
-          <section className="flex h-full overflow-hidden">
+          <section className="flex min-h-0 flex-1 overflow-hidden">
             <FlowEditor workflow={workflow} />
           </section>
         </div>

@@ -4,10 +4,10 @@ import ThemeModeToggle from "@/components/ThemeModeToggle";
 
 export default function WorkflowLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="flex flex-col h-screen w-full">
-      <div className="flex flex-col h-full w-full overflow-hidden">{children}</div>
-      <footer className="flex items-center justify-between border-t px-4 py-2">
-        <Logo iconSize={16} fontSize="text-xl" />
+    <div className="flex h-[100dvh] w-full flex-col overflow-hidden">
+      <div className="flex min-h-0 w-full flex-1 flex-col overflow-hidden">{children}</div>
+      <footer className="flex shrink-0 items-center justify-between border-t border-border bg-background px-4 py-1.5">
+        <Logo iconSize={16} fontSize="text-base" />
         <ThemeModeToggle />
       </footer>
     </div>

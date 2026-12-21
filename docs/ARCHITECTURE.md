@@ -12,8 +12,8 @@ flowchart LR
     API["API Routes<br/>/api/auth/* | /api/workflows/{cron,execute}"]
     ENG["Workflow Engine<br/>executionPlan.ts -> executeWorkflow.ts"]
     REG["12 Tasks / 12 Executors<br/>TaskRegistry <-> ExecutorRegistry"]
-    DB[("SQLite via Prisma 5.22<br/>6 models")]
-    EXT["External / Local Runtime<br/>Puppeteer / BrightData<br/>OpenAI gpt-4o-mini (or mock)<br/>Webhook POST"]
+    DB[("PostgreSQL (Neon) via Prisma 5.22<br/>6 models")]
+    EXT["External / Local Runtime<br/>Puppeteer / Browserless / Proxy<br/>OpenAI-compatible AI (or mock)<br/>Webhook POST"]
 
     UI --> MW --> SA
     UI --> API
@@ -40,7 +40,7 @@ flowchart LR
 | Cryptography | `lib/encryption.ts` | `aes-256-cbc` with random 16-byte IV (`ivHex:cipherHex`), key from `ENCRYPTION_KEY` (32-byte hex). |
 | Evaluation harness | `evals/` | Deterministic code grader (always on) + optional live AI grader & human calibration sample export. |
 
-## Database schema (SQLite — `prisma/schema.prisma`)
+## Database schema (PostgreSQL / Neon — `prisma/schema.prisma`)
 
 6 models; no Prisma `enum` blocks (`ADR-001`):
 
@@ -60,7 +60,7 @@ flowchart LR
 | Auth | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` unset | Local bcrypt + JWT cookie (`LocalUser` model) |
 | Browser | `BRIGHTDATA_WS_URL` / `BRIGHTDATA_PROXY_*` unset | Local headless Puppeteer Chromium |
 | AI Extraction | No node credential & `OPENAI_API_KEY` unset | Returns tutorial `mockExtractedData` JSON |
-| Database | Always | Local SQLite (`file:./dev.db`) |
+| Database | Required (`DATABASE_URL`) | Neon PostgreSQL (`postgresql://...`, SSL required) |
 
 ## Remaining architectural notes
 

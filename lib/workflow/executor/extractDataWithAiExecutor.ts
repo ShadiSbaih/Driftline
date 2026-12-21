@@ -34,7 +34,10 @@ export const ExtractDataWithAiExecutor: ExecutorFunction<
       return false;
     }
 
-    let apiKey = process.env.OPENAI_API_KEY ?? null;
+    const baseURL = process.env.AI_BASE_URL || undefined;
+    const model = process.env.AI_MODEL || "gpt-4o-mini";
+
+    let apiKey = process.env.AI_API_KEY ?? process.env.OPENAI_API_KEY ?? null;
     if (credentialName) {
       const credential = await prisma.credential.findUnique({
         where: { userId_name: { userId: environment.userId, name: credentialName } },
@@ -51,16 +54,25 @@ export const ExtractDataWithAiExecutor: ExecutorFunction<
       }
     }
 
-    if (!apiKey) {
-      // Keyless fallback — the tutorial's mocked extraction.
-      environment.log.info("No OpenAI key available, using mocked extraction");
+    // Local OpenAI-compatible servers (e.g. Ollama) ignore apiKey; allow
+    // keyless execution only when AI_BASE_URL targets localhost/loopback.
+    const isLocalBaseUrl =
+      Boolean(baseURL) &&
+      /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(baseURL!);
+
+    if (!apiKey && !isLocalBaseUrl) {
+      // Keyless fallback — preserve ADR-002 mocked extraction.
+      environment.log.info("No AI API key available, using mocked extraction");
       environment.setOutput("extractedData", JSON.stringify(mockExtractedData));
       return true;
     }
 
-    const openai = new OpenAI({ apiKey });
+    const openai = new OpenAI({
+      apiKey: apiKey || "ollama",
+      ...(baseURL ? { baseURL } : {}),
+    });
     const response = await openai.chat.completions.create({
-      model: "gpt-4o-mini",
+      model,
       messages: [
         {
           role: "system",
@@ -73,7 +85,7 @@ export const ExtractDataWithAiExecutor: ExecutorFunction<
     });
     const extracted = response.choices[0]?.message?.content ?? "{}";
     environment.setOutput("extractedData", extracted);
-    environment.log.info("Data extracted with AI");
+    environment.log.info(`Data extracted with AI (${model})`);
     return true;
   } catch (error) {
     environment.log.error(

@@ -7,6 +7,7 @@ import type { AppNode } from "@/types/appNode";
 import type { TaskParam } from "@/types/task";
 import NodeParamField from "./param/NodeParamField";
 import { useFlowValidation } from "../FlowValidationContext";
+import { colorForHandle } from "./Common";
 
 export default function NodeInput({
   nodeId,
@@ -47,25 +48,29 @@ export default function NodeInput({
   );
 
   return (
-    <div className="flex justify-start relative p-3 bg-secondary w-full">
+    <div className="relative flex w-full justify-start bg-secondary p-3">
       {!param.hideHandle && (
         <Handle
           type="target"
           position={Position.Left}
           id={param.name}
+          title={`${param.name} (${param.type})`}
           isConnectable={!isConnected}
           className={cn(
-            "!bg-muted-foreground !border-2 !border-background !-left-2 !w-4 !h-4"
+            "!h-4 !w-4 !-left-2 !cursor-crosshair !border-2 !border-background transition-transform hover:scale-125",
+            colorForHandle[param.type] ?? "!bg-muted-foreground"
           )}
         />
       )}
-      <NodeParamField
-        param={param}
-        value={value}
-        updateValue={updateValue}
-        disabled={isConnected}
-        isInvalid={isInvalid}
-      />
+      <div className="min-w-0 flex-1">
+        <NodeParamField
+          param={param}
+          value={value}
+          updateValue={updateValue}
+          disabled={isConnected}
+          isInvalid={isInvalid}
+        />
+      </div>
     </div>
   );
 }

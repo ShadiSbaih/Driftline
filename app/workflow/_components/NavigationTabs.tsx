@@ -16,21 +16,25 @@ export default function NavigationTabs({ workflowId }: { workflowId: string }) {
   ];
 
   return (
-    <div className="flex items-center gap-1 ml-4">
-      {tabs.map((tab) => (
-        <Link
-          key={tab.value}
-          href={tab.href}
-          className={cn(
-            "px-3 py-1.5 rounded-md text-sm transition-colors",
-            activeTab === tab.value
-              ? "bg-secondary font-medium text-foreground"
-              : "text-muted-foreground hover:text-foreground"
-          )}
-        >
-          {tab.label}
-        </Link>
-      ))}
+    <div className="ml-1 flex shrink-0 items-center gap-1 rounded-full bg-muted p-1 sm:ml-4">
+      {tabs.map((tab) => {
+        const isActive = activeTab === tab.value;
+        return (
+          <Link
+            key={tab.value}
+            href={tab.href}
+            aria-current={isActive ? "page" : undefined}
+            className={cn(
+              "rounded-full px-3 py-1 text-xs transition-colors sm:px-3.5 sm:text-sm",
+              isActive
+                ? "bg-card font-medium text-ink-black surface-inset dark:text-foreground"
+                : "text-muted-foreground hover:text-heading-charcoal dark:hover:text-foreground"
+            )}
+          >
+            {tab.label}
+          </Link>
+        );
+      })}
     </div>
   );
 }

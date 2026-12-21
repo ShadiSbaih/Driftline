@@ -4,7 +4,6 @@ import { NextResponse, type NextFetchEvent, type NextMiddleware, type NextReques
 const isClerkConfigured = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
 
 const isPublicRoute = createRouteMatcher([
-  "/",
   "/sign-in(.*)",
   "/sign-up(.*)",
   "/api/workflows/cron",
