@@ -1,0 +1,58 @@
+{
+  "permissions": {
+    "allow": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Bash(npx tsc --noEmit)",
+      "Bash(npm run typecheck)",
+      "Bash(npm run lint)",
+      "Bash(npm run eval:code)",
+      "Bash(node --check *)"
+    ],
+    "ask": [
+      "Bash(npm install*)",
+      "Bash(npx prisma migrate*)",
+      "Bash(npm run eval:ai)",
+      "Bash(npm run test:integration)",
+      "Edit(prisma/schema.prisma)",
+      "Edit(lib/workflow/urlGuard.ts)",
+      "Edit(lib/encryption.ts)",
+      "Edit(lib/auth.ts)"
+    ],
+    "deny": [
+      "Read(.env)",
+      "Read(.env.local)",
+      "Edit(.env)",
+      "Edit(.env.local)",
+      "Edit(prisma/dev.db)",
+      "Edit(prisma/migrations/**)",
+      "Bash(rm -rf *)",
+      "Bash(npx prisma migrate reset*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Read|Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .claude/hooks/guard-sensitive-paths.mjs"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .claude/hooks/remind-status-update.mjs"
+          }
+        ]
+      }
+    ]
+  }
+}

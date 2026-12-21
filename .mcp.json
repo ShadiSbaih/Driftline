@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "filesystem-readonly-docs": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "./docs",
+        "./specs",
+        "./evals"
+      ],
+      "disabled": true,
+      "comment": "Template only (read-only). Enable after review. Never grant write access to prisma/dev.db or .env* via MCP."
+    }
+  }
+}
