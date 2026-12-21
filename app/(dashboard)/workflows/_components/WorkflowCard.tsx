@@ -34,7 +34,7 @@ export default function WorkflowCard({ workflow }: { workflow: Workflow }) {
   return (
     <Card className="group/card overflow-hidden">
       <CardContent className="flex flex-wrap items-center justify-between gap-4 p-5">
-        <div className="flex items-center space-x-3.5">
+        <div className="flex min-w-0 flex-1 items-center gap-3.5">
           <div
             className={cn(
               "flex h-10 w-10 shrink-0 items-center justify-center rounded-full",
@@ -47,25 +47,25 @@ export default function WorkflowCard({ workflow }: { workflow: Workflow }) {
               <Play className="h-4 w-4" />
             )}
           </div>
-          <div>
-            <h3 className="flex items-center text-[17px] font-medium tracking-[-0.013em] text-heading-charcoal dark:text-foreground">
-              <TooltipWrapper
-                content={workflow.description ?? workflow.name}
-                side="top"
+          <div className="min-w-0 flex-1">
+            <h3 className="flex min-w-0 items-center gap-2 text-[17px] font-medium tracking-[-0.013em] text-heading-charcoal dark:text-foreground">
+              <Link
+                href={`/workflow/editor/${workflow.id}`}
+                className="truncate underline-offset-4 hover:text-ember-orange hover:underline"
               >
-                <Link
-                  href={`/workflow/editor/${workflow.id}`}
-                  className="flex items-center hover:text-ember-orange hover:underline underline-offset-4"
-                >
-                  {workflow.name}
-                </Link>
-              </TooltipWrapper>
+                {workflow.name}
+              </Link>
               {isDraft && (
-                <span className="ml-2 rounded-full bg-honey px-2.5 py-0.5 text-[11px] font-medium text-ink-black">
+                <span className="shrink-0 rounded-full bg-honey px-2.5 py-0.5 text-[11px] font-medium text-ink-black">
                   DRAFT
                 </span>
               )}
             </h3>
+            {workflow.description && (
+              <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">
+                {workflow.description}
+              </p>
+            )}
             <SchedulerDialog
               workflowId={workflow.id}
               cron={workflow.cron}
@@ -75,7 +75,7 @@ export default function WorkflowCard({ workflow }: { workflow: Workflow }) {
             />
           </div>
         </div>
-        <div className="flex items-center space-x-2">
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
           {!isDraft && (
             <RunButton
               workflowId={workflow.id}
@@ -86,7 +86,8 @@ export default function WorkflowCard({ workflow }: { workflow: Workflow }) {
             <Button
               variant="ghost"
               size="icon"
-              className="opacity-0 group-hover/card:opacity-100 transition-opacity"
+              aria-label="Duplicate workflow"
+              className="opacity-100 transition-opacity focus-visible:opacity-100 sm:opacity-0 sm:group-hover/card:opacity-100 sm:group-focus-within/card:opacity-100"
               onClick={() => setIsDuplicateOpen(true)}
             >
               <Copy className="h-4 w-4" />
@@ -103,6 +104,7 @@ export default function WorkflowCard({ workflow }: { workflow: Workflow }) {
             Edit
           </Link>
           <WorkflowActions
+            isDraft={isDraft}
             onDelete={() => setIsDeleteOpen(true)}
             onDuplicate={() => setIsDuplicateOpen(true)}
             onSchedule={() => setIsSchedulerOpen(true)}

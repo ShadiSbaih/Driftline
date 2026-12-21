@@ -23,20 +23,20 @@ export default function ExecutionLabel({
   const duration = datesToDurationString(execution.startedAt, execution.completedAt);
 
   return (
-    <div className="flex flex-col gap-2">
-      <div className="flex gap-2 items-center">
-        <p className="text-sm text-muted-foreground">Status</p>
+    <div className="flex flex-col gap-2.5">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-xs font-medium text-muted-foreground">Status</p>
         <PhaseStatusBadge status={execution.status} />
       </div>
-      <div className="flex gap-2 items-center">
-        <p className="text-sm text-muted-foreground">Started at</p>
-        <p className="text-sm">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-xs font-medium text-muted-foreground">Started</p>
+        <p className="text-xs font-medium">
           {formatDistanceToNow(new Date(startedAt), { addSuffix: true })}
         </p>
       </div>
-      <div className="flex gap-2 items-center">
-        <p className="text-sm text-muted-foreground">Duration</p>
-        <p className="text-sm">{duration}</p>
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-xs font-medium text-muted-foreground">Duration</p>
+        <p className="text-xs font-medium tabular-nums">{duration ?? "—"}</p>
       </div>
     </div>
   );

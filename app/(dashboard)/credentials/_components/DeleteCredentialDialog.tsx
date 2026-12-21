@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
+import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import {
   AlertDialog,
@@ -23,53 +24,57 @@ export default function DeleteCredentialDialog({
   setOpen: (open: boolean) => void;
   credentialName: string;
 }) {
+  const toastId = `delete-credential-${credentialName}`;
+
   const deleteMutation = useMutation({
     mutationFn: (name: string) => deleteCredential(name),
     onSuccess: () => {
-      toast.success("Credential deleted successfully", {
-        id: credentialName,
-      });
+      toast.success("Credential deleted successfully", { id: toastId });
       setOpen(false);
     },
-    onError: () => {
-      toast.error("Something went wrong", { id: credentialName });
+    onError: (error) => {
+      toast.error(
+        error instanceof Error ? error.message : "Failed to delete credential",
+        { id: toastId }
+      );
     },
   });
 
   return (
-    <AlertDialog open={open} onOpenChange={setOpen}>
+    <AlertDialog
+      open={open}
+      onOpenChange={(nextOpen) => {
+        if (deleteMutation.isPending) return;
+        setOpen(nextOpen);
+      }}
+    >
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
           <AlertDialogDescription>
-            If you delete this credential you will not be able to recover
-            it.
-            {/* NOTE (presenter's explicit caveat, notes-13): deleting a
-                credential does NOT check whether any task in any
-                workflow still uses it — workflows referencing it will
-                fail at run time with "Credential not found". */}
-            <p className="pt-2">
-              Credential: <b>{credentialName}</b>
-            </p>
+            If you delete this credential you will not be able to recover it.
+            Any workflow referencing it will fail at runtime until updated.
           </AlertDialogDescription>
         </AlertDialogHeader>
+        <p className="py-1 text-sm text-muted-foreground">
+          Credential:{" "}
+          <b className="break-all text-foreground">{credentialName}</b>
+        </p>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogCancel disabled={deleteMutation.isPending}>
+            Cancel
+          </AlertDialogCancel>
           <AlertDialogAction
             disabled={deleteMutation.isPending}
-            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            className="gap-2 bg-destructive text-destructive-foreground hover:bg-destructive/90"
             onClick={(e) => {
-              // Prevent the dialog closing before the mutation settles;
-              // the mutation's onSuccess closes it.
               e.preventDefault();
-              toast.loading("Deleting credential", { id: credentialName });
-              // deleteCredential is keyed by the composite userId + name;
-              // the server action resolves userId from the session, so
-              // only the name is passed from the client.
+              toast.loading("Deleting credential", { id: toastId });
               deleteMutation.mutate(credentialName);
             }}
           >
-            Delete
+            {deleteMutation.isPending && <Loader2 className="size-4 animate-spin" />}
+            {deleteMutation.isPending ? "Deleting..." : "Delete"}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

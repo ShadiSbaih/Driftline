@@ -28,6 +28,7 @@ const NodeComponent = memo((props: NodeProps<AppNode>) => {
       x: node.position.x,
       y: node.position.y + (node.measured?.height ?? 0) + 20,
     });
+    newNode.data.inputs = { ...(node.data.inputs ?? {}) };
     addNodes([newNode]);
   };
 
@@ -35,12 +36,26 @@ const NodeComponent = memo((props: NodeProps<AppNode>) => {
     <NodeCard nodeId={id} selected={!!selected}>
       <NodeHeader task={task} isEntryPoint={!!task.isEntryPoint}>
         {!task.isEntryPoint && (
-          <div className="flex items-center gap-1">
-            <Button variant="ghost" size="icon" onClick={handleDuplicate}>
-              <Copy size={12} />
+          <div className="flex items-center gap-0.5">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-7 w-7 [&_svg]:size-3.5"
+              title="Duplicate node"
+              aria-label="Duplicate node"
+              onClick={handleDuplicate}
+            >
+              <Copy />
             </Button>
-            <Button variant="ghost" size="icon" onClick={handleDelete}>
-              <Trash2 size={12} />
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-7 w-7 text-muted-foreground hover:text-alert-red dark:hover:text-alert-red [&_svg]:size-3.5"
+              title="Delete node"
+              aria-label="Delete node"
+              onClick={handleDelete}
+            >
+              <Trash2 />
             </Button>
           </div>
         )}

@@ -27,24 +27,25 @@ export default function CredentialCard({
   return (
     <>
       <Card className="overflow-hidden">
-        <CardContent className="flex items-center justify-between p-5">
-          <div className="flex items-center gap-3.5">
+        <CardContent className="flex flex-wrap items-center justify-between gap-3 p-5">
+          <div className="flex min-w-0 flex-1 items-center gap-3.5">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-plum-violet text-white">
               <ShieldEllipsis className="h-5 w-5" />
             </div>
-            <div>
-              <p className="text-[17px] font-medium tracking-[-0.013em] text-heading-charcoal dark:text-foreground">
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-[17px] font-medium tracking-[-0.013em] text-heading-charcoal dark:text-foreground">
                 {credential.name}
               </p>
-              <p className="text-sm text-muted-gray">
+              <p className="text-sm text-muted-foreground">
                 Created {format(credential.createdAt, "PPP")}
               </p>
             </div>
           </div>
           <Button
-            variant="destructive"
+            variant="outline"
             size="sm"
-            className="flex items-center gap-2"
+            aria-label={`Delete credential ${credential.name}`}
+            className="shrink-0 gap-2 text-alert-red hover:border-alert-red/40 hover:bg-alert-red/10 hover:text-alert-red"
             onClick={() => setIsDeleteOpen(true)}
           >
             <TrashIcon size={14} />

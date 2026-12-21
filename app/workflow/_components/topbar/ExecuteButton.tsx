@@ -1,15 +1,14 @@
 "use client";
 
+import { useEffect } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { useReactFlow } from "@xyflow/react";
-import { Play } from "lucide-react";
+import { Loader2, Play } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { runWorkflow } from "@/actions/workflows/runWorkflow";
 import { useExecutionPlan } from "../hooks/useExecutionPlan";
 
-// Sentinel: validation already toasted its specific message via
-// useExecutionPlan, so the mutation error handler must stay silent for it.
 const INVALID_PLAN = "INVALID_PLAN";
 
 export default function ExecuteButton({ workflowId }: { workflowId: string }) {
@@ -25,22 +24,39 @@ export default function ExecuteButton({ workflowId }: { workflowId: string }) {
     },
     onError: (error) => {
       if (error instanceof Error && error.message === INVALID_PLAN) return;
-      // runWorkflow redirects server-side; Next.js surfaces that redirect as
-      // a NEXT_REDIRECT error, which means navigation is already in progress.
       if (error instanceof Error && error.message.includes("NEXT_REDIRECT")) return;
-      toast.error("Something went wrong");
+      toast.error(
+        error instanceof Error ? error.message : "Failed to execute workflow"
+      );
     },
   });
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+        event.preventDefault();
+        if (!executeMutation.isPending) executeMutation.mutate();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [executeMutation]);
 
   return (
     <Button
       variant="default"
       size="sm"
+      title="Execute workflow (Ctrl+Enter)"
       disabled={executeMutation.isPending}
+      aria-busy={executeMutation.isPending || undefined}
       onClick={() => executeMutation.mutate()}
     >
-      <Play size={16} />
-      Execute
+      {executeMutation.isPending ? (
+        <Loader2 size={16} className="animate-spin" />
+      ) : (
+        <Play size={16} />
+      )}
+      {executeMutation.isPending ? "Starting..." : "Execute"}
     </Button>
   );
 }

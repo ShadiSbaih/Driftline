@@ -21,7 +21,11 @@ export default function NodeCard({
     (invalid) => invalid.nodeId === nodeId
   );
 
-  const handleDoubleClick = () => {
+  const handleDoubleClick = (event: React.MouseEvent<HTMLDivElement>) => {
+    const target = event.target as HTMLElement | null;
+    if (target?.closest("input, textarea, select, button, [contenteditable='true']")) {
+      return;
+    }
     const node = getNode(nodeId);
     if (!node) return;
     const x = node.position.x + (node.measured?.width ?? 0) / 2;
@@ -33,9 +37,9 @@ export default function NodeCard({
     <div
       onDoubleClick={handleDoubleClick}
       className={cn(
-        "flex w-[420px] cursor-pointer flex-col gap-1 rounded-card border border-border bg-card text-xs surface-inset",
+        "flex w-[340px] cursor-default flex-col rounded-card border border-border bg-card text-xs surface-inset transition-colors hover:border-heading-charcoal/40 dark:hover:border-foreground/30",
         selected && "border-ink-black ring-1 ring-ink-black dark:border-foreground dark:ring-foreground",
-        hasInvalidInputs && "border-2 border-alert-red"
+        hasInvalidInputs && "border-alert-red ring-2 ring-alert-red"
       )}
     >
       {children}

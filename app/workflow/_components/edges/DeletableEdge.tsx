@@ -16,7 +16,14 @@ export default function DeletableEdge(props: EdgeProps) {
 
   return (
     <>
-      <BaseEdge path={edgePath} markerEnd={props.markerEnd} style={props.style} />
+      <BaseEdge
+        path={edgePath}
+        markerEnd={props.markerEnd}
+        style={{
+          ...props.style,
+          strokeWidth: props.selected ? 2.5 : 2,
+        }}
+      />
       <EdgeLabelRenderer>
         <div
           style={{
@@ -29,12 +36,14 @@ export default function DeletableEdge(props: EdgeProps) {
           <Button
             variant="outline"
             size="icon"
-            className="rounded-full w-6 h-6"
+            title="Remove connection"
+            aria-label="Remove connection"
+            className="h-6 w-6 rounded-full border-border bg-card surface-inset transition-all hover:scale-110 hover:border-destructive hover:bg-destructive hover:text-destructive-foreground [&_svg]:size-3"
             onClick={() =>
               setEdges((edges) => edges.filter((edge) => edge.id !== props.id))
             }
           >
-            <X size={16} />
+            <X />
           </Button>
         </div>
       </EdgeLabelRenderer>

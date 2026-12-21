@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ShieldEllipsis, Loader2 } from "lucide-react";
+import { Eye, EyeOff, Loader2, ShieldEllipsis } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -35,6 +35,7 @@ export default function CreateCredentialDialog({
   triggerText?: string;
 }) {
   const [open, setOpen] = useState(false);
+  const [showValue, setShowValue] = useState(false);
 
   const form = useForm<createCredentialSchemaType>({
     resolver: zodResolver(createCredentialSchema),
@@ -48,12 +49,14 @@ export default function CreateCredentialDialog({
     mutationFn: (values: createCredentialSchemaType) => createCredential(values),
     onSuccess: () => {
       toast.success("Credential created", { id: "create-credential" });
+      setShowValue(false);
       setOpen(false);
     },
-    onError: () => {
-      toast.error("Failed to create credential", {
-        id: "create-credential",
-      });
+    onError: (error) => {
+      toast.error(
+        error instanceof Error ? error.message : "Failed to create credential",
+        { id: "create-credential" }
+      );
     },
   });
 
@@ -65,14 +68,16 @@ export default function CreateCredentialDialog({
   return (
     <Dialog
       open={open}
-      onOpenChange={(open) => {
+      onOpenChange={(nextOpen) => {
+        if (isPending) return;
         form.reset();
-        setOpen(open);
+        setShowValue(false);
+        setOpen(nextOpen);
       }}
     >
       <DialogTrigger asChild>
         <Button>
-          <ShieldEllipsis className="h-4 w-4 mr-2" />
+          <ShieldEllipsis className="h-4 w-4" />
           {triggerText ?? "Create"}
         </Button>
       </DialogTrigger>
@@ -81,7 +86,7 @@ export default function CreateCredentialDialog({
         <div className="p-6">
           <Form {...form}>
             <form
-              className="space-y-8 w-full"
+              className="w-full space-y-6"
               onSubmit={form.handleSubmit(onSubmit)}
             >
               <FormField
@@ -89,15 +94,20 @@ export default function CreateCredentialDialog({
                 name="name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="flex gap-1 items-center">
+                    <FormLabel className="flex items-center gap-1">
                       Name
-                      <p className="text-xs text-primary">(required)</p>
+                      <span className="text-xs text-primary">(required)</span>
                     </FormLabel>
                     <FormControl>
-                      <Input {...field} />
+                      <Input
+                        {...field}
+                        maxLength={30}
+                        disabled={isPending}
+                        placeholder="e.g. Groq API Key"
+                      />
                     </FormControl>
                     <FormDescription>
-                      Enter a unique name for this credential
+                      Enter a unique name for this credential (max 30 characters)
                     </FormDescription>
                     <FormMessage />
                   </FormItem>
@@ -109,23 +119,47 @@ export default function CreateCredentialDialog({
                 name="value"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="flex gap-1 items-center">
+                    <FormLabel className="flex items-center gap-1">
                       Value
-                      <p className="text-xs text-primary">(required)</p>
+                      <span className="text-xs text-primary">(required)</span>
                     </FormLabel>
                     <FormControl>
-                      <Input type="password" {...field} />
+                      <div className="relative">
+                        <Input
+                          {...field}
+                          type={showValue ? "text" : "password"}
+                          autoComplete="new-password"
+                          maxLength={500}
+                          disabled={isPending}
+                          placeholder="Paste secret key or token"
+                          className="pr-10"
+                        />
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          aria-label={showValue ? "Hide value" : "Show value"}
+                          onClick={() => setShowValue((prev) => !prev)}
+                          className="absolute right-0.5 top-1/2 h-8 w-8 -translate-y-1/2"
+                        >
+                          {showValue ? (
+                            <EyeOff className="size-4" />
+                          ) : (
+                            <Eye className="size-4" />
+                          )}
+                        </Button>
+                      </div>
                     </FormControl>
                     <FormDescription>
-                      Enter the value of the credential
+                      Encrypted at rest with AES-256-CBC (max 500 characters)
                     </FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-              <Button type="submit" className="w-full" disabled={isPending}>
-                {!isPending && "Proceed"}
-                {isPending && <Loader2 className="animate-spin" />}
+              <Button type="submit" className="w-full gap-2" disabled={isPending}>
+                {isPending && <Loader2 className="size-4 animate-spin" />}
+                {isPending ? "Creating..." : "Proceed"}
               </Button>
             </form>
           </Form>

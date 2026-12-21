@@ -1,10 +1,27 @@
 "use client";
 
+import Link from "next/link";
 import { Layers } from "lucide-react";
-import { Area, AreaChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis } from "recharts";
+import { Area, AreaChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyStateArt } from "@/components/StorybookAccents";
 import type { ExecutionStats } from "@/types/analytics";
+
+function formatIsoDate(value: string): string {
+  const parts = String(value).split("-").map(Number);
+  if (parts.length === 3 && parts.every(Number.isFinite)) {
+    return new Date(parts[0], parts[1] - 1, parts[2]).toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+    });
+  }
+  return new Date(value).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  });
+}
 
 const chartConfig = {
   success: {
@@ -38,11 +55,17 @@ export function ExecutionStatusChart({ data }: { data: ExecutionStats[] }) {
           <div className="flex h-[220px] flex-col items-center justify-center gap-2 rounded-card border border-dashed border-stone-border bg-background text-center dark:border-border">
             <EmptyStateArt variant="chart" />
             <p className="text-[16px] font-medium text-heading-charcoal dark:text-foreground">
-              No executions yet this month
+              No executions in this period
             </p>
-            <p className="text-sm text-muted-gray">
+            <p className="text-sm text-muted-foreground">
               Run a workflow to see daily success and failure trends here.
             </p>
+            <Link
+              href="/workflows"
+              className={buttonVariants({ variant: "link", size: "sm" })}
+            >
+              Open workflows
+            </Link>
           </div>
         ) : (
           <ResponsiveContainer width="100%" height={220}>
@@ -55,14 +78,17 @@ export function ExecutionStatusChart({ data }: { data: ExecutionStats[] }) {
                 tickMargin={8}
                 minTickGap={32}
                 tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 12 }}
-                tickFormatter={(value) =>
-                  new Date(value).toLocaleDateString("en-US", {
-                    month: "short",
-                    day: "numeric",
-                  })
-                }
+                tickFormatter={formatIsoDate}
+              />
+              <YAxis
+                tickLine={false}
+                axisLine={false}
+                allowDecimals={false}
+                width={28}
+                tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 12 }}
               />
               <Tooltip
+                labelFormatter={(label) => formatIsoDate(String(label))}
                 contentStyle={{
                   backgroundColor: "hsl(var(--popover))",
                   borderColor: "hsl(var(--border))",

@@ -176,11 +176,11 @@ export function EmptyStateArt({
         />
         <path
           d="M46 36V28C46 20.268 52.268 14 60 14C67.732 14 74 20.268 74 28V36"
-          stroke="#343433"
+          className="stroke-heading-charcoal dark:stroke-stone-border"
           strokeWidth="1.5"
           strokeLinecap="round"
         />
-        <circle cx="60" cy="54" r="5" fill="#fbfaf9" stroke="#343433" strokeWidth="1.5" />
+        <circle cx="60" cy="54" r="5" className="fill-background" stroke="#343433" strokeWidth="1.5" />
         <path d="M60 59V67" stroke="#343433" strokeWidth="1.5" strokeLinecap="round" />
         <circle cx="96" cy="70" r="9" fill="#00c978" stroke="#343433" strokeWidth="1.5" />
       </svg>
@@ -246,7 +246,7 @@ export function EmptyStateArt({
     >
       <path
         d="M38 48H62M68 48L90 32M68 48L90 64"
-        stroke="#343433"
+        className="stroke-heading-charcoal dark:stroke-stone-border"
         strokeWidth="1.5"
         strokeLinecap="round"
       />

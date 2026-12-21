@@ -4,7 +4,9 @@ import { useCallback, useState } from "react";
 import {
   Background,
   BackgroundVariant,
+  ConnectionLineType,
   Controls,
+  MiniMap,
   ReactFlow,
   addEdge,
   useEdgesState,
@@ -31,8 +33,8 @@ const edgeTypes = {
   default: DeletableEdge,
 };
 
-const snapGrid: [number, number] = [50, 50];
-const fitViewOptions = { padding: 1 };
+const snapGrid: [number, number] = [20, 20];
+const fitViewOptions = { padding: 0.35, maxZoom: 1 };
 
 function getInitialFlow(workflow: Workflow): {
   nodes: AppNode[];
@@ -74,8 +76,27 @@ export default function FlowEditor({ workflow }: { workflow: Workflow }) {
   const [initialFlow] = useState(() => getInitialFlow(workflow));
   const [nodes, setNodes, onNodesChange] = useNodesState<AppNode>(initialFlow.nodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>(initialFlow.edges);
-  const { screenToFlowPosition, getNode, updateNodeData } =
+  const { screenToFlowPosition, getNode, getNodes, updateNodeData, setCenter } =
     useReactFlow<AppNode, Edge>();
+
+  const handleAddTask = useCallback(
+    (type: TaskType) => {
+      if (!TaskRegistry[type]) return;
+      const existing = getNodes();
+      const lastNode = existing[existing.length - 1];
+      const position = lastNode
+        ? { x: lastNode.position.x + 400, y: lastNode.position.y }
+        : { x: 100, y: 100 };
+      const newNode = createFlowNode(type, position);
+      setNodes((nds) =>
+        nds.map((n) => ({ ...n, selected: false })).concat({ ...newNode, selected: true })
+      );
+      setTimeout(() => {
+        setCenter(position.x + 170, position.y + 100, { zoom: 0.9, duration: 350 });
+      }, 50);
+    },
+    [getNodes, setNodes, setCenter]
+  );
 
   const onDragOver = useCallback((event: React.DragEvent) => {
     event.preventDefault();
@@ -135,7 +156,6 @@ export default function FlowEditor({ workflow }: { workflow: Workflow }) {
       );
       if (!sourceOutput || !targetInput) return false;
       if (sourceOutput.type !== targetInput.type) {
-        console.error("invalid connection: type mismatch");
         return false;
       }
       // Cycle detection: the new edge source -> target is invalid if the
@@ -147,9 +167,9 @@ export default function FlowEditor({ workflow }: { workflow: Workflow }) {
   );
 
   return (
-    <main className="flex w-full h-full overflow-hidden">
-      <TaskMenu />
-      <div className="flex-1 h-full">
+    <main className="flex min-h-0 w-full flex-1 overflow-hidden">
+      <TaskMenu onAddTask={handleAddTask} />
+      <div className="min-w-0 flex-1 h-full">
         <ReactFlow
           nodes={nodes}
           edges={edges}
@@ -160,17 +180,28 @@ export default function FlowEditor({ workflow }: { workflow: Workflow }) {
           onDrop={onDrop}
           nodeTypes={nodeTypes}
           edgeTypes={edgeTypes}
+          connectionLineType={ConnectionLineType.SmoothStep}
           isValidConnection={isValidConnection}
+          deleteKeyCode={["Backspace", "Delete"]}
           fitView
           fitViewOptions={fitViewOptions}
+          snapToGrid
           snapGrid={snapGrid}
         >
-          <Controls position="top-left" />
+          <Controls position="bottom-left" showInteractive={false} />
+          <MiniMap
+            position="bottom-right"
+            pannable
+            zoomable
+            className="!rounded-lg !border !border-border !bg-card/90"
+            maskColor="hsl(var(--background) / 0.65)"
+            nodeColor="hsl(var(--muted-foreground) / 0.5)"
+          />
           <Background
             variant={BackgroundVariant.Dots}
-            gap={14}
+            gap={20}
             size={1}
-            color="hsl(var(--muted-foreground) / 0.28)"
+            color="hsl(var(--muted-foreground) / 0.25)"
           />
         </ReactFlow>
       </div>

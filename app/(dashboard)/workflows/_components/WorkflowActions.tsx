@@ -16,16 +16,18 @@ export default function WorkflowActions({
   onDelete,
   onDuplicate,
   onSchedule,
+  isDraft = false,
 }: {
   onDelete: () => void;
   onDuplicate: () => void;
   onSchedule: () => void;
+  isDraft?: boolean;
 }) {
   return (
     <DropdownMenu>
       <TooltipWrapper content="More actions">
         <DropdownMenuTrigger asChild>
-          <Button variant="outline" size="icon">
+          <Button variant="outline" size="icon" aria-label="More actions">
             <MoreVertical size={18} />
           </Button>
         </DropdownMenuTrigger>
@@ -33,13 +35,6 @@ export default function WorkflowActions({
       <DropdownMenuContent align="end">
         <DropdownMenuLabel>Actions</DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuItem
-          className="text-destructive flex items-center gap-2"
-          onSelect={onDelete}
-        >
-          <TrashIcon size={16} />
-          Delete
-        </DropdownMenuItem>
         <DropdownMenuItem
           className="flex items-center gap-2"
           onSelect={onDuplicate}
@@ -49,10 +44,19 @@ export default function WorkflowActions({
         </DropdownMenuItem>
         <DropdownMenuItem
           className="flex items-center gap-2"
+          disabled={isDraft}
           onSelect={onSchedule}
         >
           <Clock size={16} />
-          Schedule
+          <span>{isDraft ? "Schedule (publish first)" : "Schedule"}</span>
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem
+          className="flex items-center gap-2 text-destructive focus:text-destructive"
+          onSelect={onDelete}
+        >
+          <TrashIcon size={16} />
+          Delete
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

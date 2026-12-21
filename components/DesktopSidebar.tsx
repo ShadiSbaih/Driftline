@@ -14,10 +14,13 @@ export const routes: { href: string; label: string; icon: LucideIcon }[] = [
 ];
 
 export function getActiveRoute(pathname: string) {
-  // Home ("/") is excluded from the find (href.length > 1) and is the
-  // fallback, mirroring the tutorial's href.length > 0 check where the
-  // home href was "".
-  return routes.find((route) => route.href.length > 1 && pathname.includes(route.href)) || routes[0];
+  return (
+    routes.find(
+      (route) =>
+        route.href.length > 1 &&
+        (pathname === route.href || pathname.startsWith(`${route.href}/`))
+    ) || routes[0]
+  );
 }
 
 export function SidebarLinks({ onNavigate }: { onNavigate?: () => void }) {
@@ -26,33 +29,37 @@ export function SidebarLinks({ onNavigate }: { onNavigate?: () => void }) {
 
   return (
     <>
-      {routes.map((route) => (
-        <Link
-          key={route.href}
-          href={route.href}
-          onClick={onNavigate}
-          className={buttonVariants({
-            variant: activeRoute.href === route.href ? "sidebarActiveItem" : "sidebarItem",
-          })}
-        >
-          <route.icon size={20} />
-          {route.label}
-        </Link>
-      ))}
+      {routes.map((route) => {
+        const isActive = activeRoute.href === route.href;
+        return (
+          <Link
+            key={route.href}
+            href={route.href}
+            onClick={onNavigate}
+            aria-current={isActive ? "page" : undefined}
+            className={buttonVariants({
+              variant: isActive ? "sidebarActiveItem" : "sidebarItem",
+            })}
+          >
+            <route.icon size={20} aria-hidden="true" />
+            {route.label}
+          </Link>
+        );
+      })}
     </>
   );
 }
 
 export function DesktopSidebar() {
   return (
-    <div className="hidden h-screen w-[264px] max-w-[264px] flex-col overflow-hidden border-r border-border bg-stone-surface/60 text-body-brown dark:bg-card/50 dark:text-muted-foreground md:flex">
+    <aside className="sticky top-0 hidden h-screen w-[264px] max-w-[264px] shrink-0 flex-col overflow-hidden border-r border-border bg-stone-surface/60 text-body-brown dark:bg-card/50 dark:text-muted-foreground md:flex">
       <div className="flex items-center justify-start gap-2 border-b border-border px-5 py-4">
         <Logo />
       </div>
-      <div className="flex flex-1 flex-col gap-1 p-3">
+      <nav aria-label="Main navigation" className="flex flex-1 flex-col gap-1 p-3">
         <SidebarLinks />
-      </div>
-    </div>
+      </nav>
+    </aside>
   );
 }
 

@@ -57,16 +57,26 @@ export default function HomePage({
   searchParams: { month?: string; year?: string };
 }) {
   const currentDate = new Date();
+  const parsedMonth = searchParams.month ? Number(searchParams.month) : NaN;
+  const parsedYear = searchParams.year ? Number(searchParams.year) : NaN;
   const period: Period = {
-    month: searchParams.month ? parseInt(searchParams.month) : currentDate.getMonth(),
-    year: searchParams.year ? parseInt(searchParams.year) : currentDate.getFullYear(),
+    month:
+      Number.isInteger(parsedMonth) && parsedMonth >= 0 && parsedMonth <= 11
+        ? parsedMonth
+        : currentDate.getMonth(),
+    year:
+      Number.isInteger(parsedYear) &&
+      parsedYear >= 2000 &&
+      parsedYear <= currentDate.getFullYear() + 1
+        ? parsedYear
+        : currentDate.getFullYear(),
   };
 
   return (
     <div className="flex h-full flex-1 flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-[44px] font-medium leading-[1.1] tracking-[-0.02em]">
+          <h1 className="text-[32px] font-medium leading-[1.1] tracking-[-0.02em] sm:text-[44px]">
             Home
           </h1>
           <p className="mt-1 text-[16px] text-body-brown dark:text-muted-foreground">

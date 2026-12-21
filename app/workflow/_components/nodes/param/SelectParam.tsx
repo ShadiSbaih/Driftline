@@ -28,8 +28,8 @@ export default function SelectParam({
   const options = (param.options ?? []) as OptionType[];
 
   return (
-    <div className="space-y-1 w-full">
-      <Label htmlFor={id} className="text-xs flex">
+    <div className="nodrag nopan w-full space-y-1">
+      <Label htmlFor={id} className="flex text-xs">
         {param.name}
         {param.required && <span className="ml-1 text-alert-red">*</span>}
       </Label>
@@ -40,18 +40,30 @@ export default function SelectParam({
       >
         <SelectTrigger
           id={id}
-          className={cn(isInvalid && "bg-destructive/30 border-destructive")}
+          aria-invalid={isInvalid || undefined}
+          className={cn(
+            isInvalid && "border-alert-red bg-alert-red/10 focus-visible:ring-alert-red"
+          )}
         >
           <SelectValue placeholder="Select an option" />
         </SelectTrigger>
-        <SelectContent>
-          {options.map((option) => (
-            <SelectItem key={option.value} value={option.value}>
-              {option.label}
-            </SelectItem>
-          ))}
+        <SelectContent className="nowheel">
+          {options.length === 0 ? (
+            <div className="px-2 py-1.5 text-xs text-muted-foreground">
+              No options available
+            </div>
+          ) : (
+            options.map((option) => (
+              <SelectItem key={option.value} value={option.value}>
+                {option.label}
+              </SelectItem>
+            ))
+          )}
         </SelectContent>
       </Select>
+      {isInvalid && (
+        <p className="text-[11px] text-alert-red">Required — select an option</p>
+      )}
       {param.helperText && (
         <p className="text-xs text-muted-foreground">{param.helperText}</p>
       )}

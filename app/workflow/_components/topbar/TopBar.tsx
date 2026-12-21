@@ -25,21 +25,28 @@ export default function TopBar({
   const isPublished = workflow.status === "PUBLISHED";
 
   return (
-    <header className="sticky top-0 z-10 flex h-[60px] items-center gap-2 border-b border-border bg-background px-4">
-      <Button variant="ghost" size="icon" onClick={() => router.back()}>
+    <header className="sticky top-0 z-10 flex h-[60px] shrink-0 items-center gap-2 border-b border-border bg-background px-3 sm:px-4">
+      <Button
+        variant="ghost"
+        size="icon"
+        aria-label="Back to workflows"
+        title="Back to workflows"
+        className="shrink-0"
+        onClick={() => router.push("/workflows")}
+      >
         <ChevronLeft size={20} />
       </Button>
-      <div>
-        <p className="text-[15px] font-medium leading-tight tracking-[-0.013em] text-heading-charcoal dark:text-foreground">
+      <div className="min-w-0 shrink">
+        <p className="truncate text-[14px] font-medium leading-tight tracking-[-0.013em] text-heading-charcoal dark:text-foreground sm:text-[15px]">
           {title ?? "Workflow editor"}
         </p>
-        <p className="text-xs text-muted-gray">
+        <p className="truncate text-xs text-muted-foreground">
           {subtitle ?? workflow.name}
         </p>
       </div>
       <NavigationTabs workflowId={workflow.id} />
       {!hideButtons && (
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
           {!isPublished && (
             <>
               <SaveButton workflowId={workflow.id} />

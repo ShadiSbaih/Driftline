@@ -8,7 +8,7 @@ export default function NotFoundPage() {
     <div className="flex min-h-screen flex-col items-center justify-center bg-background p-6">
       <div className="flex flex-col items-center text-center">
         <EmptyStateArt variant="workflows" className="mb-4" />
-        <h1 className="mb-2 text-[68px] font-medium leading-[1.09] tracking-[-0.031em] text-ink-black dark:text-foreground">
+        <h1 className="mb-2 text-5xl font-medium leading-[1.09] tracking-[-0.031em] text-ink-black dark:text-foreground sm:text-[68px]">
           404
         </h1>
         <h2 className="mb-3 text-[23px] font-medium tracking-[-0.019em]">Page not found</h2>
@@ -21,8 +21,8 @@ export default function NotFoundPage() {
         </Link>
       </div>
       <footer className="mt-12 text-center">
-        <p className="text-sm text-muted-gray">
-          If you believe this is an error, please contact our support team.
+        <p className="text-sm text-muted-foreground">
+          Check the URL or return to your dashboard to keep building workflows.
         </p>
       </footer>
     </div>

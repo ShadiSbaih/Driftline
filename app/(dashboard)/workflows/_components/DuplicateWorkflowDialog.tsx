@@ -41,11 +41,14 @@ export default function DuplicateWorkflowDialog({
   workflowName: string;
   workflowDescription: string | null;
 }) {
+  const defaultCopyName = `${workflowName.slice(0, 43)} (copy)`;
+  const toastId = `duplicate-workflow-${workflowId}`;
+
   const form = useForm<duplicateWorkflowSchemaType>({
     resolver: zodResolver(duplicateWorkflowSchema),
     defaultValues: {
       workflowId,
-      name: `${workflowName} (copy)`,
+      name: defaultCopyName,
       description: workflowDescription ?? "",
     },
   });
@@ -53,27 +56,33 @@ export default function DuplicateWorkflowDialog({
   const { mutate, isPending } = useMutation({
     mutationFn: (values: duplicateWorkflowSchemaType) => duplicateWorkflow(values),
     onSuccess: () => {
-      toast.success("Workflow duplicated", { id: "duplicate-workflow" });
+      toast.success("Workflow duplicated", { id: toastId });
       setOpen(false);
     },
-    onError: () => {
-      toast.error("Failed to duplicate workflow", {
-        id: "duplicate-workflow",
-      });
+    onError: (error) => {
+      toast.error(
+        error instanceof Error ? error.message : "Failed to duplicate workflow",
+        { id: toastId }
+      );
     },
   });
 
   const onSubmit = (values: duplicateWorkflowSchemaType) => {
-    toast.loading("Duplicating workflow", { id: "duplicate-workflow" });
+    toast.loading("Duplicating workflow", { id: toastId });
     mutate(values);
   };
 
   return (
     <Dialog
       open={open}
-      onOpenChange={(open) => {
-        form.reset();
-        setOpen(open);
+      onOpenChange={(nextOpen) => {
+        if (isPending) return;
+        form.reset({
+          workflowId,
+          name: `${workflowName.slice(0, 43)} (copy)`,
+          description: workflowDescription ?? "",
+        });
+        setOpen(nextOpen);
       }}
     >
       <DialogContent className="gap-0 overflow-hidden p-0">
@@ -81,7 +90,7 @@ export default function DuplicateWorkflowDialog({
         <div className="p-6">
           <Form {...form}>
             <form
-              className="space-y-8 w-full"
+              className="w-full space-y-6"
               onSubmit={form.handleSubmit(onSubmit)}
             >
               <FormField
@@ -89,15 +98,15 @@ export default function DuplicateWorkflowDialog({
                 name="name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="flex gap-1 items-center">
+                    <FormLabel className="flex items-center gap-1">
                       Name
-                      <p className="text-xs text-primary">(required)</p>
+                      <span className="text-xs text-primary">(required)</span>
                     </FormLabel>
                     <FormControl>
-                      <Input {...field} />
+                      <Input {...field} maxLength={50} disabled={isPending} />
                     </FormControl>
                     <FormDescription>
-                      Choose a descriptive and unique name
+                      Choose a descriptive and unique name (max 50 characters)
                     </FormDescription>
                     <FormMessage />
                   </FormItem>
@@ -109,27 +118,30 @@ export default function DuplicateWorkflowDialog({
                 name="description"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="flex gap-1 items-center">
+                    <FormLabel className="flex items-center gap-1">
                       Description
-                      <p className="text-xs text-muted-foreground">
+                      <span className="text-xs text-muted-foreground">
                         (optional)
-                      </p>
+                      </span>
                     </FormLabel>
                     <FormControl>
-                      <Textarea className="resize-none" {...field} />
+                      <Textarea
+                        className="resize-none"
+                        maxLength={80}
+                        disabled={isPending}
+                        {...field}
+                      />
                     </FormControl>
                     <FormDescription>
-                      Provide a brief description of what your workflow does.
-                      This is optional but can help you remember the
-                      workflow&apos;s purpose.
+                      Brief summary of what your workflow does (max 80 characters).
                     </FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-              <Button type="submit" className="w-full" disabled={isPending}>
-                {!isPending && "Proceed"}
-                {isPending && <Loader2 className="animate-spin" />}
+              <Button type="submit" className="w-full gap-2" disabled={isPending}>
+                {isPending && <Loader2 className="size-4 animate-spin" />}
+                {isPending ? "Duplicating..." : "Proceed"}
               </Button>
             </form>
           </Form>
