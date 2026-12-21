@@ -1,0 +1,102 @@
+// Prisma schema — driftline(personal, free edition — Next.js 14 / Prisma / SQLite).
+// 6 models: Workflow, WorkflowExecution, ExecutionPhase, ExecutionLog,
+// Credential (+ LocalUser for the keyless local-auth fallback).
+// Reconstruction notes:
+// - Credential uniqueness (userId + name) falls in the 11:42-11:49 gap;
+//   `@@unique([userId, name])` is the best reading (deleteCredential uses
+//   the composite key userId+name).
+// - WorkflowExecution.status / trigger and ExecutionPhase.status are plain
+//   strings in the tutorial (not enums); values RUNNING/COMPLETED/FAILED
+//   and MANUAL/CRON are used in code.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Workflow {
+  id            String   @id @default(cuid())
+  name          String
+  description   String?
+  userId        String
+  // SQLite does not support Prisma enums, so status is a plain String
+  // ("DRAFT" | "PUBLISHED"); the TS enum lives in types/workflow.ts.
+  status        String   @default("DRAFT")
+  definition    String         @default("{}")
+  executionPlan String?
+  cron          String?
+  nextRunAt     DateTime?
+  lastRunAt     DateTime?
+  lastRunId     String?
+  lastRunStatus String?
+  executions    WorkflowExecution[]
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  @@unique([name, userId])
+}
+
+model WorkflowExecution {
+  id              String           @id @default(cuid())
+  workflowId      String
+  workflow        Workflow         @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+  userId          String
+  trigger         String
+  status          String
+  definition      String?
+  createdAt       DateTime         @default(now())
+  startedAt       DateTime?
+  completedAt     DateTime?
+  phases          ExecutionPhase[]
+}
+
+model ExecutionPhase {
+  id                  String            @id @default(cuid())
+  userId              String
+  status              String
+  number              Int
+  node                String
+  name                String
+  startedAt           DateTime?
+  completedAt         DateTime?
+  inputs              String?
+  outputs             String?
+  workflowExecutionId String
+  execution           WorkflowExecution @relation(fields: [workflowExecutionId], references: [id], onDelete: Cascade)
+  logs                ExecutionLog[]
+}
+
+model ExecutionLog {
+  id               String         @id @default(cuid())
+  logLevel         String
+  message          String
+  timestamp        DateTime       @default(now())
+  executionPhaseId String
+  executionPhase   ExecutionPhase @relation(fields: [executionPhaseId], references: [id], onDelete: Cascade)
+}
+
+model Credential {
+  id        String   @id @default(cuid())
+  userId    String
+  name      String
+  value     String
+  createdAt DateTime @default(now())
+
+  @@unique([userId, name])
+}
+
+// KEYLESS FALLBACK (not in the tutorial — the tutorial uses Clerk for
+// users). Local dev auth stores users here when no Clerk keys are set;
+// `userId` used across the app is this row's id (a cuid string,
+// compatible with the Clerk-id strings the tutorial stores).
+model LocalUser {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+}

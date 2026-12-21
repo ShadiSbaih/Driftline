@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: "file:./dev.db"
+      ENCRYPTION_KEY: "0000000000000000000000000000000000000000000000000000000000000000"
+      JWT_SECRET: "ci-placeholder-jwt-secret-not-for-prod"
+      API_SECRET: "ci-placeholder-api-secret-not-for-prod"
+      NEXT_PUBLIC_APP_URL: "http://localhost:3000"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Prisma client
+        run: npx prisma generate
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Deterministic evals (code grader, $0)
+        run: npm run eval:code
+
+      - name: Build
+        run: npm run build
