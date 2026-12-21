@@ -6,7 +6,7 @@ ADRs record **decisions and WHY they were made** (the reason matters more than t
 
 | ADR | Title | Status |
 | --- | --- | --- |
-| `ADR-001` | [SQLite String Status Fields](ADR-001-sqlite-string-status.md) | Accepted |
+| `ADR-001` | [PostgreSQL (Neon) & String Status Fields](ADR-001-postgres-string-status.md) | Accepted |
 | `ADR-002` | [Keyless Fallbacks for Auth, Browser, and AI](ADR-002-keyless-fallbacks.md) | Accepted |
 | `ADR-003` | [Sequential Execution & Redundant `lastRun*` Fields](ADR-003-sequential-execution.md) | Accepted |
 | `ADR-004` | [Remove Billing / Stripe for Personal Free Edition](ADR-004-no-billing-free-edition.md) | Accepted |

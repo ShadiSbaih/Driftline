@@ -6,7 +6,7 @@
 
 ## 1. North Star
 
-A user can register/sign in with zero external keys (or via Clerk when configured) in under 30 seconds, and store encrypted API credentials where **0% of credential values** are persisted in plaintext in SQLite or exposed by `getCredentials()`.
+A user can register/sign in with zero external keys (or via Clerk when configured) in under 30 seconds, and store encrypted API credentials where **0% of credential values** are persisted in plaintext in PostgreSQL (Neon) or exposed by `getCredentials()`.
 
 ## 2. Users
 
@@ -32,14 +32,14 @@ A user can register/sign in with zero external keys (or via Clerk when configure
 ## 5. Business rules
 
 - Duplicate email registration is rejected (`400`).
-- Duplicate `(userId, name)` credential creation is rejected by SQLite uniqueness.
+- Duplicate `(userId, name)` credential creation is rejected by PostgreSQL uniqueness.
 - Only the owning `userId` can list or delete their credentials.
 - Stored credentials never expire automatically and are never shown in plaintext after saving.
 
 ## 6. Acceptance criteria (Given / When / Then)
 
 - **AC-01:** Given `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` is unset, when a user submits valid credentials to `POST /api/auth/register`, then `LocalUser` is stored with a bcrypt hash and `driftlinetoken` cookie is set (`httpOnly`, `sameSite=lax`, 30d).
-- **AC-02:** When `createCredential` runs with a valid `ENCRYPTION_KEY`, then `Credential.value` stored in SQLite differs from plaintext and decrypts back identically via `symmetricDecrypt`.
+- **AC-02:** When `createCredential` runs with a valid `ENCRYPTION_KEY`, then `Credential.value` stored in PostgreSQL differs from plaintext and decrypts back identically via `symmetricDecrypt`.
 - **AC-03:** When `getCredentials()` runs, then it returns `{ id, name, createdAt }` only (no `value` field).
 - **AC-04 (EARS):** If `ENCRYPTION_KEY` is missing or not 64 hex chars (32 bytes), then the system shall throw an explicit configuration error instead of storing plaintext.
 

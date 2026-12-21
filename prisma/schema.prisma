@@ -1,4 +1,4 @@
-// Prisma schema — driftline(personal, free edition — Next.js 14 / Prisma / SQLite).
+// Prisma schema — driftline (personal, free edition — Next.js 14 / Prisma / PostgreSQL).
 // 6 models: Workflow, WorkflowExecution, ExecutionPhase, ExecutionLog,
 // Credential (+ LocalUser for the keyless local-auth fallback).
 // Reconstruction notes:
@@ -6,15 +6,15 @@
 //   `@@unique([userId, name])` is the best reading (deleteCredential uses
 //   the composite key userId+name).
 // - WorkflowExecution.status / trigger and ExecutionPhase.status are plain
-//   strings in the tutorial (not enums); values RUNNING/COMPLETED/FAILED
-//   and MANUAL/CRON are used in code.
+//   strings (not enums); values RUNNING/COMPLETED/FAILED and MANUAL/CRON
+//   are used in code (see types/*.ts and ADR-001).
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
@@ -23,8 +23,7 @@ model Workflow {
   name          String
   description   String?
   userId        String
-  // SQLite does not support Prisma enums, so status is a plain String
-  // ("DRAFT" | "PUBLISHED"); the TS enum lives in types/workflow.ts.
+  // Plain String ("DRAFT" | "PUBLISHED"); the TS enum lives in types/workflow.ts.
   status        String   @default("DRAFT")
   definition    String         @default("{}")
   executionPlan String?

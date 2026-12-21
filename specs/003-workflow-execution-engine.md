@@ -5,7 +5,7 @@
 - **Related ADR:** `ADR-002`, `ADR-003`, `ADR-005`
 
 ## 1. North Star
-Every triggered execution (`MANUAL` or `CRON`) runs phases in order, persists phase inputs/outputs and timestamped logs in SQLite, closes the browser instance in all exit paths, and updates `Workflow.lastRun*` without stale race overwrites.
+Every triggered execution (`MANUAL` or `CRON`) runs phases in order, persists phase inputs/outputs and timestamped logs in PostgreSQL (Neon), closes the browser instance in all exit paths, and updates `Workflow.lastRun*` without stale race overwrites.
 
 ## 2. Users
 - **Authenticated owner** triggering manual runs from UI (`runWorkflow`) and viewing `/workflow/runs/[workflowId]/[executionId]`.

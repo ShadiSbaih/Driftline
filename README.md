@@ -8,7 +8,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.5-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![React Flow](https://img.shields.io/badge/React%20Flow-12.3-FF0072?logo=react&logoColor=white)](https://reactflow.dev/)
 [![Prisma](https://img.shields.io/badge/Prisma-5.22-2D3748?logo=prisma&logoColor=white)](https://www.prisma.io/)
-[![SQLite](https://img.shields.io/badge/SQLite-Local%20DB-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
+[![PostgreSQL (Neon)](https://img.shields.io/badge/PostgreSQL-Neon-336791?logo=postgresql&logoColor=white)](https://neon.tech/)
 [![Puppeteer](https://img.shields.io/badge/Puppeteer-23.11-40B5A4?logo=puppeteer&logoColor=white)](https://pptr.dev/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-3.4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![OpenAI Optional](https://img.shields.io/badge/OpenAI-Optional-412991?logo=openai&logoColor=white)](https://platform.openai.com/)
@@ -30,7 +30,7 @@
 | HTTP API Endpoints | **6** | `app/api/**/route.ts` |
 | Server Actions | **19** | `actions/{analytics,credentials,workflows}/*.ts` |
 | Workflow Tasks / Executors | **12 / 12** | `TaskRegistry` ↔ `ExecutorRegistry` |
-| Prisma Models (SQLite) | **6** | `prisma/schema.prisma` |
+| Prisma Models (PostgreSQL / Neon) | **6** | `prisma/schema.prisma` |
 | Feature Specs & Test Sheets | **6 + 6** | `specs/001`–`006` |
 | Architecture Decision Records | **5** | `docs/decisions/ADR-001`–`005` |
 | Eval Cases (AI + Planner) | **14** | `evals/cases.json` |
@@ -60,7 +60,7 @@ All screenshots below are captured directly from the live production build (`nex
 
 - **Drag-and-Drop DAG Editor:** Build multi-step scraping graphs with React Flow, typed input/output handles (`BROWSER_INSTANCE`, `STRING`, `CREDENTIAL`), custom deletable edges, and live validation before publishing.
 - **Deterministic Planner & Sequential Runner:** `flowToExecutionPlan` validates entry points and required inputs topologically; `executeWorkflow` runs phases sequentially over a shared in-memory browser session and persists every input, output, and log line.
-- **Keyless Local Mode:** Boots completely offline-capable for auth, DB, and AI extraction fallback (local bcrypt + JWT, SQLite, local Chromium, mock JSON extraction) — upgrading seamlessly when Clerk, BrightData, or OpenAI keys are provided.
+- **Keyless Local Fallbacks:** Runs auth, browser, and AI extraction fallback with zero mandatory paid keys (local bcrypt + JWT, local Chromium, mock JSON extraction) backed by **Neon PostgreSQL** — upgrading seamlessly when Clerk, Browserless/proxy, or OpenAI-compatible AI keys are provided.
 - **UTC Cron Scheduling:** Schedule published workflows with `cron-parser` v4, human-readable labels via `cronstrue`, duplicate-slot protection (`nextRunAt` advancement), and constant-time Bearer auth.
 - **Hardened Credential Vault:** AES-256-CBC encryption with per-record random 16-byte IVs and metadata-only API/action projections.
 - **Evaluation Harness & CI:** Built-in `evals/` suite evaluating both deterministic DAG planning and non-deterministic AI extraction across separate quality dimensions (`json_validity`, `schema_accuracy`, `no_hallucination`, `prompt_injection_safety`, `secret_redaction`, `unknown_state_handling`).
@@ -91,7 +91,7 @@ flowchart LR
     end
 
     subgraph Data["Persistence & Cryptography"]
-        DB[("SQLite via Prisma 5.22<br/>(6 Models)")]
+        DB[("PostgreSQL (Neon) via Prisma 5.22<br/>(6 Models)")]
         ENC["lib/encryption.ts<br/>(AES-256-CBC)"]
     end
 
@@ -153,7 +153,7 @@ sequenceDiagram
     autonumber
     actor Caller as User / Cron Scheduler
     participant Entry as runWorkflow / execute route
-    participant DB as SQLite (Prisma)
+    participant DB as PostgreSQL / Neon (Prisma)
     participant Engine as executeWorkflow.ts
     participant Env as In-Memory Environment
     participant Exec as ExecutorRegistry[type]
@@ -186,7 +186,7 @@ sequenceDiagram
 
 ### 4. Workflow, Execution & Phase Lifecycle States
 
-All status fields are stored as plain `String` columns in SQLite ([`ADR-001`](docs/decisions/ADR-001-sqlite-string-status.md)) and typed via TypeScript enums in `types/workflow.ts`:
+All status fields are stored as plain `String` columns in PostgreSQL ([`ADR-001`](docs/decisions/ADR-001-postgres-string-status.md)) and typed via TypeScript enums in `types/workflow.ts`:
 
 ```mermaid
 stateDiagram-v2
@@ -358,7 +358,7 @@ Every task is split into a client-safe definition (`lib/workflow/task/*.tsx`) an
 | --- | --- |
 | Framework | Next.js 14.2.5 (App Router, TypeScript 5.5) |
 | UI & Visualization | React 18, Tailwind CSS 3.4, shadcn/ui (Radix), Recharts 2, React Flow 12, Lucide Icons |
-| Database | Prisma 5.22 + SQLite |
+| Database | Prisma 5.22 + PostgreSQL (Neon) |
 | Scraping & Parsing | Puppeteer 23 + Cheerio 1 |
 | AI (optional) | OpenAI SDK v4 (`gpt-4o-mini`, `response_format: json_object`) |
 | Auth | Local bcryptjs + `jsonwebtoken`, or Clerk v5 (optional) |
@@ -384,9 +384,9 @@ cp .env.example .env.local
 # Generate ENCRYPTION_KEY (openssl rand -hex 32), JWT_SECRET, and API_SECRET.
 # For Prisma CLI commands, also export DATABASE_URL or mirror it in .env.
 
-# 3. Generate Prisma client and apply SQLite migration
+# 3. Generate Prisma client and push schema to Neon PostgreSQL
 npx prisma generate
-npx prisma migrate deploy
+npx prisma db push
 
 # 4. (Optional) Install Chromium if postinstall scripts were skipped
 npx puppeteer browsers install chrome
@@ -411,7 +411,7 @@ Visit [http://localhost:3000](http://localhost:3000), register at `/sign-up`, an
 
 | Variable | Required | Description |
 | --- | :---: | --- |
-| `DATABASE_URL` | Yes | SQLite path (`file:./dev.db`) |
+| `DATABASE_URL` | Yes | Neon PostgreSQL connection string (`postgresql://...?sslmode=require`) |
 | `ENCRYPTION_KEY` | Yes | 32-byte hex key (`openssl rand -hex 32`) for AES-256-CBC encryption |
 | `JWT_SECRET` | Local auth | Signing secret for `driftline_token` JWT cookie |
 | `API_SECRET` | API routes | Bearer token protecting `/api/workflows/cron` and `/api/workflows/execute` |
@@ -475,7 +475,7 @@ app/                    App Router pages, layouts, and API routes
 actions/                19 auth-scoped Server Actions
 components/             Shared UI shell, forms, and shadcn/ui primitives
 lib/                    auth, encryption, prisma, log, workflow engine, 12 tasks + 12 executors
-prisma/                 SQLite schema (6 models) and migrations
+prisma/                 PostgreSQL (Neon) schema (6 models) and migrations
 schema/ · types/        Zod schemas and shared TypeScript contracts
 scripts/                End-to-end fixture integration test
 evals/                  cases.json, rubric.md, run_evals.ts, results/leaderboard.csv
@@ -500,6 +500,6 @@ specs/                  Feature specs (001–006) and paired test sheets
 
 ## Troubleshooting
 
-- **SQLite enum limitation (`P1012`):** SQLite does not support Prisma `enum` blocks. Status, trigger, and log-level columns are stored as `String` and typed in `types/*.ts` ([`ADR-001`](docs/decisions/ADR-001-sqlite-string-status.md)).
+- **String status columns (`ADR-001`):** Status, trigger, and log-level columns are stored as `String` in PostgreSQL and typed in `types/*.ts` for portability ([`ADR-001`](docs/decisions/ADR-001-postgres-string-status.md)).
 - **Restricted networks / proxies:** Use `npm install --ignore-scripts`, set `PRISMA_ENGINES_MIRROR` if needed, then run `npx prisma generate` and `npx puppeteer browsers install chrome`.
 - **Verification status:** `prisma generate`, `prisma migrate deploy`, `typecheck`, `lint`, `eval:code`, and `build` pass locally. Live Clerk, BrightData, and OpenAI paths require user-supplied keys; `test:integration` requires `.env.local` and Chromium. See [`docs/STATUS.md`](docs/STATUS.md).
