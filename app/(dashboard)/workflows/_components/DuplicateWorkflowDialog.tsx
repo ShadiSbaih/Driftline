@@ -76,7 +76,7 @@ export default function DuplicateWorkflowDialog({
         setOpen(open);
       }}
     >
-      <DialogContent className="px-0">
+      <DialogContent className="gap-0 overflow-hidden p-0">
         <CustomDialogHeader icon={Copy} title="Duplicate workflow" />
         <div className="p-6">
           <Form {...form}>

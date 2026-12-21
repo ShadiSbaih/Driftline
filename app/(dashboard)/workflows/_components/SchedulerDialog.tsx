@@ -125,7 +125,7 @@ export default function SchedulerDialog({
           </Button>
         </div>
       </DialogTrigger>
-      <DialogContent className="px-0">
+      <DialogContent className="gap-0 overflow-hidden p-0">
         <CustomDialogHeader
           icon={Calendar}
           title="Schedule workflow execution"

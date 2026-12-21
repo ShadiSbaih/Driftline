@@ -76,7 +76,7 @@ export default function CreateCredentialDialog({
           {triggerText ?? "Create"}
         </Button>
       </DialogTrigger>
-      <DialogContent className="px-0">
+      <DialogContent className="gap-0 overflow-hidden p-0">
         <CustomDialogHeader icon={ShieldEllipsis} title="Create credential" />
         <div className="p-6">
           <Form {...form}>
