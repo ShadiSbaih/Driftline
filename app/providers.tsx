@@ -12,7 +12,12 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
-        <NextTopLoader />
+        <NextTopLoader
+          color="#121212"
+          height={2}
+          showSpinner={false}
+          shadow={false}
+        />
         {children}
         <Toaster />
       </ThemeProvider>
