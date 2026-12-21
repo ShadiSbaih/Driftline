@@ -46,7 +46,7 @@ export default function CreateWorkflowDialog({
   });
 
   const { mutate, isPending } = useMutation({
-    mutationFn: createWorkflow,
+    mutationFn: (values: createWorkflowSchemaType) => createWorkflow(values),
     onSuccess: () => {
       toast.success("Workflow created", { id: "create-workflow" });
       setOpen(false);

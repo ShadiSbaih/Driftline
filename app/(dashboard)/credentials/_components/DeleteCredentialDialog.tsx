@@ -24,7 +24,7 @@ export default function DeleteCredentialDialog({
   credentialName: string;
 }) {
   const deleteMutation = useMutation({
-    mutationFn: deleteCredential,
+    mutationFn: (name: string) => deleteCredential(name),
     onSuccess: () => {
       toast.success("Credential deleted successfully", {
         id: credentialName,

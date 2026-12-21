@@ -51,7 +51,7 @@ export default function DuplicateWorkflowDialog({
   });
 
   const { mutate, isPending } = useMutation({
-    mutationFn: duplicateWorkflow,
+    mutationFn: (values: duplicateWorkflowSchemaType) => duplicateWorkflow(values),
     onSuccess: () => {
       toast.success("Workflow duplicated", { id: "duplicate-workflow" });
       setOpen(false);

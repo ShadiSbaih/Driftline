@@ -30,7 +30,7 @@ export default function DeleteWorkflowDialog({
   const [confirmText, setConfirmText] = useState("");
 
   const deleteMutation = useMutation({
-    mutationFn: deleteWorkflow,
+    mutationFn: (id: string) => deleteWorkflow(id),
     onSuccess: () => {
       toast.success("Workflow deleted successfully", {
         id: workflowId,

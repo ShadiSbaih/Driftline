@@ -59,7 +59,7 @@ export default function SchedulerDialog({
   }, [cronInput]);
 
   const updateMutation = useMutation({
-    mutationFn: updateWorkflowCron,
+    mutationFn: (vars: { id: string; cron: string }) => updateWorkflowCron(vars),
     onSuccess: () => {
       toast.success("Schedule updated successfully", { id: "cron" });
       setDialogKey((k) => k + 1);
@@ -71,7 +71,7 @@ export default function SchedulerDialog({
   });
 
   const removeMutation = useMutation({
-    mutationFn: removeWorkflowSchedule,
+    mutationFn: (id: string) => removeWorkflowSchedule(id),
     onSuccess: () => {
       toast.success("Schedule removed successfully", { id: "cron" });
       setCronInput("");

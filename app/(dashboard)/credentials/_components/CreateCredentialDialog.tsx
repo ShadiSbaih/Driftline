@@ -45,7 +45,7 @@ export default function CreateCredentialDialog({
   });
 
   const { mutate, isPending } = useMutation({
-    mutationFn: createCredential,
+    mutationFn: (values: createCredentialSchemaType) => createCredential(values),
     onSuccess: () => {
       toast.success("Credential created", { id: "create-credential" });
       setOpen(false);
