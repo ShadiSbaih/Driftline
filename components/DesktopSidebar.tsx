@@ -45,11 +45,11 @@ export function SidebarLinks({ onNavigate }: { onNavigate?: () => void }) {
 
 export function DesktopSidebar() {
   return (
-    <div className="hidden h-screen w-[280px] max-w-[280px] flex-col overflow-hidden border-r border-separate bg-primary/5 text-muted-foreground dark:bg-secondary/30 md:flex">
-      <div className="flex items-center justify-center gap-2 border-b border-separate p-4">
+    <div className="hidden h-screen w-[264px] max-w-[264px] flex-col overflow-hidden border-r border-border bg-stone-surface/60 text-body-brown dark:bg-card/50 dark:text-muted-foreground md:flex">
+      <div className="flex items-center justify-start gap-2 border-b border-border px-5 py-4">
         <Logo />
       </div>
-      <div className="flex flex-1 flex-col gap-1 p-2">
+      <div className="flex flex-1 flex-col gap-1 p-3">
         <SidebarLinks />
       </div>
     </div>

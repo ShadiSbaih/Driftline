@@ -48,11 +48,13 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
   }
 
   return (
-    <Card className="w-full max-w-md">
-      <CardHeader className="items-center gap-2">
+    <Card className="w-full max-w-md p-2">
+      <CardHeader className="items-center gap-2 pb-4 text-center">
         <Logo />
-        <CardTitle>{isSignUp ? "Create an account" : "Welcome back"}</CardTitle>
-        <CardDescription>
+        <CardTitle className="pt-2 text-[23px] font-medium leading-[1.15] tracking-[-0.019em]">
+          {isSignUp ? "Create an account" : "Welcome back"}
+        </CardTitle>
+        <CardDescription className="text-[15px] text-body-brown dark:text-muted-foreground">
           {isSignUp ? "Sign up to start building scraping workflows" : "Sign in to your account"}
         </CardDescription>
       </CardHeader>
@@ -93,8 +95,8 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
               required
             />
           </div>
-          {error && <p className="text-sm text-destructive">{error}</p>}
-          <Button type="submit" disabled={isPending} className="w-full">
+          {error && <p className="text-sm text-alert-red">{error}</p>}
+          <Button type="submit" disabled={isPending} className="mt-1 w-full">
             {isPending && <Loader2 className="mr-2 size-4 animate-spin" />}
             {isSignUp ? "Sign up" : "Sign in"}
           </Button>

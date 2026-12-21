@@ -18,16 +18,16 @@ export function BreadcrumbHeader() {
   const paths = pathname === "/" ? [""] : pathname.split("/");
 
   return (
-    <div className="flex items-center justify-between px-4 py-2">
+    <div className="flex h-[60px] items-center justify-between px-6">
       <div className="flex items-center gap-2">
         <MobileSidebar />
         <Breadcrumb>
-          <BreadcrumbList>
+          <BreadcrumbList className="text-sm text-muted-gray">
             {paths.map((path, index) => (
               <Fragment key={index}>
                 <BreadcrumbItem>
                   <BreadcrumbLink
-                    className="capitalize"
+                    className="capitalize text-heading-charcoal hover:text-ember-orange dark:text-foreground"
                     href={`/${paths.slice(0, index + 1).join("/")}`}
                   >
                     {path === "" ? "Home" : path}

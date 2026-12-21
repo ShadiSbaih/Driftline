@@ -33,9 +33,9 @@ export default function NodeCard({
     <div
       onDoubleClick={handleDoubleClick}
       className={cn(
-        "rounded-md cursor-pointer bg-background border-2 border-separate w-[420px] text-xs gap-1 flex flex-col",
-        selected && "border-primary",
-        hasInvalidInputs && "border-destructive border-2"
+        "flex w-[420px] cursor-pointer flex-col gap-1 rounded-card border border-border bg-card text-xs surface-inset",
+        selected && "border-ink-black ring-1 ring-ink-black dark:border-foreground dark:ring-foreground",
+        hasInvalidInputs && "border-2 border-alert-red"
       )}
     >
       {children}

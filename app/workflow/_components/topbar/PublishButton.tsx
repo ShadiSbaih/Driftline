@@ -34,7 +34,8 @@ export default function PublishButton({ workflowId }: { workflowId: string }) {
 
   return (
     <Button
-      variant="outline"
+      variant="secondary"
+      size="sm"
       disabled={publishMutation.isPending}
       onClick={() => publishMutation.mutate()}
     >

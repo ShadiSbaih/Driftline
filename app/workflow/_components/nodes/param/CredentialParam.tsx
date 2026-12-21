@@ -35,7 +35,7 @@ export default function CredentialParam({
     <div className="space-y-1 w-full">
       <Label htmlFor={id} className="text-xs flex">
         {param.name}
-        {param.required && <span className="text-red-500 ml-1">*</span>}
+        {param.required && <span className="ml-1 text-alert-red">*</span>}
       </Label>
       <Select
         value={value || undefined}

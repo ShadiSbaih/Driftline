@@ -16,16 +16,16 @@ export default function NavigationTabs({ workflowId }: { workflowId: string }) {
   ];
 
   return (
-    <div className="flex items-center gap-1 ml-4">
+    <div className="ml-4 flex items-center gap-1 rounded-full bg-muted p-1">
       {tabs.map((tab) => (
         <Link
           key={tab.value}
           href={tab.href}
           className={cn(
-            "px-3 py-1.5 rounded-md text-sm transition-colors",
+            "rounded-full px-3.5 py-1 text-sm transition-colors",
             activeTab === tab.value
-              ? "bg-secondary font-medium text-foreground"
-              : "text-muted-foreground hover:text-foreground"
+              ? "bg-card font-medium text-ink-black surface-inset dark:text-foreground"
+              : "text-muted-gray hover:text-heading-charcoal dark:hover:text-foreground"
           )}
         >
           {tab.label}

@@ -61,12 +61,12 @@ function TaskMenuButton({ taskType }: { taskType: TaskType }) {
   return (
     <Button
       variant="secondary"
-      className="flex justify-between items-center gap-2 w-full"
+      className="flex w-full items-center justify-between gap-2 rounded-card border border-border bg-card font-medium text-heading-charcoal surface-inset hover:bg-sand-surface dark:text-foreground"
       draggable
       onDragStart={onDragStart}
     >
-      <div className="flex gap-2 items-center">
-        <Icon size={20} />
+      <div className="flex items-center gap-2">
+        <Icon size={16} />
         {task.label}
       </div>
     </Button>
@@ -75,14 +75,14 @@ function TaskMenuButton({ taskType }: { taskType: TaskType }) {
 
 export default function TaskMenu() {
   return (
-    <aside className="w-[340px] min-w-[340px] h-full p-2 px-4 border-r-2 border-separate overflow-auto">
+    <aside className="h-full w-[320px] min-w-[320px] overflow-auto border-r border-border bg-stone-surface/50 px-4 py-3 dark:bg-card/40">
       <Accordion type="multiple" className="w-full" defaultValue={["extraction"]}>
         {groups.map((group) => (
-          <AccordionItem key={group.value} value={group.value}>
-            <AccordionTrigger className="font-bold">
+          <AccordionItem key={group.value} value={group.value} className="border-border">
+            <AccordionTrigger className="text-[14px] font-medium text-heading-charcoal hover:no-underline dark:text-foreground">
               {group.label}
             </AccordionTrigger>
-            <AccordionContent className="flex flex-col gap-1">
+            <AccordionContent className="flex flex-col gap-1.5">
               {group.tasks.map((taskType) => (
                 <TaskMenuButton key={taskType} taskType={taskType} />
               ))}

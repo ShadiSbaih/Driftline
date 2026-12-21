@@ -166,7 +166,12 @@ export default function FlowEditor({ workflow }: { workflow: Workflow }) {
           snapGrid={snapGrid}
         >
           <Controls position="top-left" />
-          <Background variant={BackgroundVariant.Dots} gap={12} size={1} />
+          <Background
+            variant={BackgroundVariant.Dots}
+            gap={14}
+            size={1}
+            color="hsl(var(--muted-foreground) / 0.28)"
+          />
         </ReactFlow>
       </div>
     </main>

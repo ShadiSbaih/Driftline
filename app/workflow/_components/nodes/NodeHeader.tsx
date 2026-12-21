@@ -17,19 +17,23 @@ export default function NodeHeader({
 }) {
   const Icon = task.icon;
   return (
-    <div className="flex items-center gap-2 p-2">
-      <Icon size={16} />
-      <div className="flex justify-between items-center w-full">
-        <p className="font-bold">{task.label}</p>
-        <div className="flex gap-1 items-center">
-          {isEntryPoint && <Badge>Entry Point</Badge>}
+    <div className="flex items-center gap-2 border-b border-border px-3 py-2">
+      <Icon size={16} className="text-heading-charcoal dark:text-foreground" />
+      <div className="flex w-full items-center justify-between">
+        <p className="text-[13px] font-medium text-heading-charcoal dark:text-foreground">
+          {task.label}
+        </p>
+        <div className="flex items-center gap-1">
+          {isEntryPoint && (
+            <Badge className="bg-honey text-ink-black hover:bg-honey">Entry Point</Badge>
+          )}
           {children}
           <Button
             variant="ghost"
             size="icon"
-            className="drag-handle cursor-grab"
+            className="drag-handle h-7 w-7 cursor-grab"
           >
-            <GripVertical size={20} />
+            <GripVertical size={16} />
           </Button>
         </div>
       </div>

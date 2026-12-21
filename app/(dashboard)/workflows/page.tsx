@@ -5,15 +5,19 @@ import UserWorkflowsSkeleton from "./_components/UserWorkflowsSkeleton";
 
 export default function WorkflowsPage() {
   return (
-    <div className="flex-1 flex flex-col h-full">
-      <div className="flex justify-between">
+    <div className="flex h-full flex-1 flex-col gap-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-col">
-          <h1 className="text-3xl font-bold">Workflows</h1>
-          <p className="text-muted-foreground">Manage your workflows</p>
+          <h1 className="text-[44px] font-medium leading-[1.1] tracking-[-0.02em]">
+            Workflows
+          </h1>
+          <p className="mt-1 text-[16px] text-body-brown dark:text-muted-foreground">
+            Manage your workflows
+          </p>
         </div>
         <CreateWorkflowDialog />
       </div>
-      <div className="h-full py-6">
+      <div className="h-full">
         <Suspense fallback={<UserWorkflowsSkeleton />}>
           <UserWorkflows />
         </Suspense>

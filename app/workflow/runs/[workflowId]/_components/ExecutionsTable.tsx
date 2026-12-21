@@ -27,10 +27,10 @@ export type ExecutionRow = {
 };
 
 const indicatorColors: Record<string, string> = {
-  RUNNING: "bg-yellow-500",
-  COMPLETED: "bg-emerald-500",
-  FAILED: "bg-red-500",
-  PENDING: "bg-slate-400",
+  RUNNING: "bg-sky-blue",
+  COMPLETED: "bg-mint",
+  FAILED: "bg-alert-red",
+  PENDING: "bg-honey",
 };
 
 export default function ExecutionsTable({
@@ -65,7 +65,7 @@ export default function ExecutionsTable({
         <TableBody>
           {executions.map((execution) => {
             const dotColor =
-              indicatorColors[execution.status.toUpperCase()] ?? "bg-slate-400";
+              indicatorColors[execution.status.toUpperCase()] ?? "bg-muted-gray";
             return (
               <TableRow
                 key={execution.id}

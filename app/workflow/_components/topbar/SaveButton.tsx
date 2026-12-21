@@ -33,7 +33,7 @@ export default function SaveButton({ workflowId }: { workflowId: string }) {
       disabled={saveMutation.isPending}
       onClick={() => saveMutation.mutate()}
     >
-      <Check size={16} className="stroke-green-400" />
+      <Check size={16} className="stroke-grass-green" />
       Save
     </Button>
   );

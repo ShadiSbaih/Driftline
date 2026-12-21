@@ -5,9 +5,9 @@ import { Badge } from "@/components/ui/badge";
 import type { Workflow } from "@/types/workflow";
 
 const lastRunStatusColors: Record<string, string> = {
-  COMPLETED: "bg-green-500 text-white",
-  FAILED: "bg-red-500 text-white",
-  RUNNING: "bg-blue-500 text-white",
+  COMPLETED: "bg-mint text-ink-black",
+  FAILED: "bg-alert-red text-white",
+  RUNNING: "bg-sky-blue text-ink-black",
 };
 
 export default function LastRunDetails({
@@ -18,7 +18,7 @@ export default function LastRunDetails({
   const { lastRunAt, lastRunStatus, lastRunId, nextRunAt } = workflow;
 
   return (
-    <div className="px-4 py-2 flex items-center justify-between text-sm border-t">
+    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-sand-surface/60 px-5 py-2.5 text-sm dark:bg-secondary/40">
       <div className="flex items-center gap-2">
         {lastRunAt ? (
           <>
@@ -28,7 +28,7 @@ export default function LastRunDetails({
                   ? `/workflow/runs/${workflow.id}/${lastRunId}`
                   : `/workflow/runs/${workflow.id}`
               }
-              className="hover:underline text-muted-foreground"
+              className="text-body-brown underline-offset-4 hover:text-ember-orange hover:underline dark:text-muted-foreground"
             >
               Last run{" "}
               {formatDistanceToNow(lastRunAt, { addSuffix: true })}
@@ -45,12 +45,12 @@ export default function LastRunDetails({
             )}
           </>
         ) : (
-          <span className="text-muted-foreground">No runs yet</span>
+          <span className="text-muted-gray">No runs yet</span>
         )}
       </div>
       {nextRunAt && (
-        <div className="flex items-center gap-1 text-muted-foreground">
-          <Clock className="h-3 w-3" />
+        <div className="flex items-center gap-1.5 text-muted-gray">
+          <Clock className="h-3.5 w-3.5" />
           <span>Next run at {format(nextRunAt, "PPpp")}</span>
         </div>
       )}

@@ -11,13 +11,19 @@ export function StatsCard({
   icon: LucideIcon;
 }) {
   return (
-    <Card>
+    <Card className="p-2">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-        <CardTitle className="text-sm font-medium">{title}</CardTitle>
-        <Icon className="size-4 text-muted-foreground" />
+        <CardTitle className="text-[15px] font-medium text-body-brown dark:text-muted-foreground">
+          {title}
+        </CardTitle>
+        <div className="flex size-9 items-center justify-center rounded-full bg-sand-surface dark:bg-secondary">
+          <Icon className="size-4 text-heading-charcoal dark:text-foreground" />
+        </div>
       </CardHeader>
       <CardContent>
-        <div className="text-2xl font-bold">{value}</div>
+        <div className="text-[44px] font-medium leading-[1.1] tracking-[-0.02em] text-ink-black dark:text-foreground">
+          {value}
+        </div>
       </CardContent>
     </Card>
   );

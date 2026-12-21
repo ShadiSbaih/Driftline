@@ -3,76 +3,98 @@
 import { Layers } from "lucide-react";
 import { Area, AreaChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis } from "recharts";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { EmptyStateArt } from "@/components/StorybookAccents";
 import type { ExecutionStats } from "@/types/analytics";
 
-// NOTE: the tutorial version uses the shadcn `chart` primitive
-// (ChartContainer / ChartTooltip / ChartLegend from
-// `@/components/ui/chart`), but that primitive is not among the UI
-// components being built in parallel, so this version uses plain
-// Recharts with the same series config (success = --chart-2,
-// failed = --chart-1), the same `type="bump"` stacked areas and the
-// same en-US tick formatting. If a `components/ui/chart.tsx` is added
-// later, this can be converted back to ChartContainer.
 const chartConfig = {
   success: {
     label: "Success",
-    color: "hsl(var(--chart-2))",
+    color: "#00c978",
   },
   failed: {
     label: "Failed",
-    color: "hsl(var(--chart-1))",
+    color: "#ff3e00",
   },
 };
 
 export function ExecutionStatusChart({ data }: { data: ExecutionStats[] }) {
+  const hasExecutions = data.some((d) => d.success > 0 || d.failed > 0);
+
   return (
-    <Card>
+    <Card className="p-2">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-2xl font-bold">
-          <Layers className="size-6 text-primary" />
+        <CardTitle className="flex items-center gap-2.5 text-[23px] font-medium leading-[1.15] tracking-[-0.019em]">
+          <span className="flex size-8 items-center justify-center rounded-full bg-sand-surface dark:bg-secondary">
+            <Layers className="size-4 text-ink-black dark:text-foreground" />
+          </span>
           Workflow execution status
         </CardTitle>
-        <CardDescription>Daily number of successful and failed workflow executions</CardDescription>
+        <CardDescription className="text-[15px] text-body-brown dark:text-muted-foreground">
+          Daily number of successful and failed workflow executions
+        </CardDescription>
       </CardHeader>
       <CardContent>
-        <ResponsiveContainer width="100%" height={200}>
-          <AreaChart accessibilityLayer data={data} margin={{ top: 20 }}>
-            <CartesianGrid vertical={false} />
-            <XAxis
-              dataKey="date"
-              tickLine={false}
-              axisLine={false}
-              tickMargin={8}
-              minTickGap={32}
-              tickFormatter={(value) =>
-                new Date(value).toLocaleDateString("en-US", {
-                  month: "short",
-                  day: "numeric",
-                })
-              }
-            />
-            <Tooltip />
-            <Legend />
-            <Area
-              type="bump"
-              dataKey="success"
-              name={chartConfig.success.label}
-              stackId="a"
-              fill={chartConfig.success.color}
-              fillOpacity={0.6}
-              stroke={chartConfig.success.color}
-            />
-            <Area
-              type="bump"
-              dataKey="failed"
-              name={chartConfig.failed.label}
-              stackId="a"
-              fill={chartConfig.failed.color}
-              fillOpacity={0.6}
-              stroke={chartConfig.failed.color}
-            />
-          </AreaChart>
-        </ResponsiveContainer>
+        {!hasExecutions ? (
+          <div className="flex h-[220px] flex-col items-center justify-center gap-2 rounded-card border border-dashed border-stone-border bg-background text-center dark:border-border">
+            <EmptyStateArt variant="chart" />
+            <p className="text-[16px] font-medium text-heading-charcoal dark:text-foreground">
+              No executions yet this month
+            </p>
+            <p className="text-sm text-muted-gray">
+              Run a workflow to see daily success and failure trends here.
+            </p>
+          </div>
+        ) : (
+          <ResponsiveContainer width="100%" height={220}>
+            <AreaChart accessibilityLayer data={data} margin={{ top: 20 }}>
+              <CartesianGrid vertical={false} stroke="hsl(var(--border))" />
+              <XAxis
+                dataKey="date"
+                tickLine={false}
+                axisLine={false}
+                tickMargin={8}
+                minTickGap={32}
+                tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 12 }}
+                tickFormatter={(value) =>
+                  new Date(value).toLocaleDateString("en-US", {
+                    month: "short",
+                    day: "numeric",
+                  })
+                }
+              />
+              <Tooltip
+                contentStyle={{
+                  backgroundColor: "hsl(var(--popover))",
+                  borderColor: "hsl(var(--border))",
+                  borderRadius: "10px",
+                  boxShadow: "none",
+                  color: "hsl(var(--popover-foreground))",
+                }}
+              />
+              <Legend />
+              <Area
+                type="bump"
+                dataKey="success"
+                name={chartConfig.success.label}
+                stackId="a"
+                fill={chartConfig.success.color}
+                fillOpacity={0.28}
+                stroke={chartConfig.success.color}
+                strokeWidth={2}
+              />
+              <Area
+                type="bump"
+                dataKey="failed"
+                name={chartConfig.failed.label}
+                stackId="a"
+                fill={chartConfig.failed.color}
+                fillOpacity={0.24}
+                stroke={chartConfig.failed.color}
+                strokeWidth={2}
+              />
+            </AreaChart>
+          </ResponsiveContainer>
+        )}
       </CardContent>
     </Card>
   );

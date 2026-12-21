@@ -24,11 +24,12 @@ export default function UnpublishButton({
   return (
     <Button
       variant="outline"
+      size="sm"
       disabled={unpublishMutation.isPending}
       onClick={() => unpublishMutation.mutate()}
-      className="text-orange-500"
+      className="text-ember-orange"
     >
-      <Download size={16} className="text-orange-500" />
+      <Download size={16} className="text-ember-orange" />
       Unpublish
     </Button>
   );

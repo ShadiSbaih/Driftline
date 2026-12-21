@@ -34,7 +34,8 @@ export default function ExecuteButton({ workflowId }: { workflowId: string }) {
 
   return (
     <Button
-      variant="outline"
+      variant="default"
+      size="sm"
       disabled={executeMutation.isPending}
       onClick={() => executeMutation.mutate()}
     >

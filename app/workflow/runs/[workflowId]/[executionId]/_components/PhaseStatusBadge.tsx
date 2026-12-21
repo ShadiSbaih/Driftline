@@ -1,26 +1,23 @@
 "use client";
 
 import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
 
-// NOTE (narrator's caveat, notes-11): the tutorial casts a workflow status
-// here. This is a proper phase badge instead: it maps the phase's own
-// status string to a badge variant, normalising the lowercase /
-// space-separated values the executor writes ("completed", "failed",
-// "in progress", "pending") as well as the uppercase enum-style values.
-const statusVariants: Record<
-  string,
-  "default" | "secondary" | "destructive" | "outline"
-> = {
-  COMPLETED: "default",
-  RUNNING: "secondary",
-  IN_PROGRESS: "secondary",
-  FAILED: "destructive",
-  PENDING: "outline",
-  CREATED: "outline",
+const statusStyles: Record<string, string> = {
+  COMPLETED: "border-transparent bg-mint text-ink-black hover:bg-mint",
+  RUNNING: "border-transparent bg-sky-blue text-ink-black hover:bg-sky-blue",
+  IN_PROGRESS: "border-transparent bg-sky-blue text-ink-black hover:bg-sky-blue",
+  FAILED: "border-transparent bg-alert-red text-white hover:bg-alert-red",
+  PENDING: "border-transparent bg-honey text-ink-black hover:bg-honey",
+  CREATED: "border-border bg-card text-heading-charcoal dark:text-foreground",
 };
 
 export default function PhaseStatusBadge({ status }: { status: string }) {
   const normalized = status.toUpperCase().replace(/[\s-]+/g, "_");
-  const variant = statusVariants[normalized] ?? "outline";
-  return <Badge variant={variant}>{status}</Badge>;
+  const style = statusStyles[normalized];
+  return (
+    <Badge variant="outline" className={cn(style)}>
+      {status}
+    </Badge>
+  );
 }
