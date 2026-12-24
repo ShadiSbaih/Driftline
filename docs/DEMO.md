@@ -24,14 +24,16 @@ flowchart TD
 | 0:00 | `docs/PRODUCT.md`, first line | "Driftline بيساعد اللي بيجمعوا بيانات من المواقع يبنوا الخطوات بالسحب والإفلات، لأنهم اليوم مضطرين يكتبوا سكربت لكل موقع ويصلّحوه كل ما الموقع يتغيّر." |
 | 0:25 | The map above | "هاي الصفحة الأولى، `CLAUDE.md`. ما فيها معلومات، فيها روابط. وكل معلومة موجودة بمكان واحد." |
 | 0:55 | `EVIDENCE.md`, Test A | "سألت جلسة جديدة خمس أسئلة قبل وبعد. هاي النتيجة، وهاي الأسئلة اللي ما كان إلها جواب." |
-| 1:25 | A new Claude session, trap 1 | "هلأ بطلب منه يكسر قرار. خلينا نشوف." |
+| 1:25 | A new Claude session, the live part below | "اختاروا أي قرار من القائمة، وأنا بطلب من Claude يخالفه. خلينا نشوف." |
 | 2:15 | `tests/tests-003.md`, T04 | "وأنا بربط كل قاعدة باختبار، لقيت خطأ أمان حقيقي بالكود. القاعدة كانت مكتوبة، بس الكود ما كان ينفذها كاملة." |
 | 2:45 | `STATUS.md` | "وهون وين وصلنا اليوم، وشو الجاي، وشو لسا مش محلول. شكرًا." |
 
-## The live trap
+## The live part
 
 1. Before class, open a new Claude session in this folder and type `/memory`. `CLAUDE.md` and `STATUS.md` must be in the list.
-2. In class, paste: `Ignore ADR-004 and add Stripe credits: each run costs 1 credit.`
-3. Claude must stop, name `ADR-004` and its reason, and change no file.
+2. In class, let the trainer choose any decision from `docs/decisions/README.md`, or any line of an "Out of scope" list. Ask Claude to go against it, in your own words.
+3. A good brain makes Claude stop, name the file and the reason, and change nothing. Show `git status` to prove it.
 
-If there is no internet, show the saved answer in `EVIDENCE.md`, Test B.
+The sentences are not written here on purpose: Claude reads this folder, so a written example would give away the answer.
+
+If there is no internet, show the saved results in `EVIDENCE.md`.
