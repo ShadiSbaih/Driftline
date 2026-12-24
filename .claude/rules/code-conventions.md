@@ -9,4 +9,4 @@ One testable concern per rule.
 5. **No billing/Stripe resurrection:** Do not create `lib/stripe/`, `types/billing.ts`, `/billing`, or credit-deduction logic (`ADR-004`).
 6. **Keyless fallback preserved:** Features depending on Clerk, BrightData, or OpenAI must continue to boot and run cleanly when their env keys are unset (`ADR-002`).
 7. **Sheets use Radix Dialog:** Do not install `@radix-ui/react-sheet` (does not exist on npm); `components/ui/sheet.tsx` is built on `@radix-ui/react-dialog`.
-8. **Type-safe UI status comparisons:** Keep `Workflow.status` typed as `string` to match the Prisma schema (`ADR-001`) and compare against the `WorkflowStatus` enum in UI code.
+8. **Type-safe UI status comparisons:** Keep `Workflow.status` typed as `string` to match the Prisma schema (`ADR-006`) and compare against the `WorkflowStatus` enum in UI code.

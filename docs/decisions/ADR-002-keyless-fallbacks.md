@@ -1,20 +1,36 @@
-# ADR-002 — Keyless Fallbacks for Auth, Browser, and AI
+# ADR-002: The app must work without any API key
 
+- **Date:** 2026-12-13 (written down 2026-12-21)
 - **Status:** Accepted
-- **Date:** 2026-12-13 (documented 2026-12-21)
+- **Decided by:** Shadi (project owner)
 
 ## Context
-The upstream tutorial relies on three external paid/accounted services: Clerk (auth), BrightData (remote scraping browser), and OpenAI (AI extraction). New developers or personal users often want to run Driftline immediately without provisioning third-party accounts.
+
+Driftline can use three outside services: Clerk (sign-in), a remote browser such as BrightData or Browserless, and an AI provider. Each one needs an account and a key. A new user wants to try the app first.
 
 ## Decision
-Gate each external integration behind environment checks with safe local fallbacks:
-1. **Auth:** Clerk when `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` is set; otherwise local bcrypt + JWT cookie (`LocalUser` model in `prisma/schema.prisma`).
-2. **Browser:** BrightData Scraping Browser when `BRIGHTDATA_WS_URL` (or `BRIGHTDATA_PROXY_*`) is set; otherwise local headless Puppeteer Chromium.
-3. **AI Extraction:** Stored credential or `OPENAI_API_KEY` runs `gpt-4o-mini`; otherwise returns `mockExtractedData` JSON.
 
-## Reasoning (WHY)
-Lowering setup friction lets the app boot, pass `npm run test:integration`, and demonstrate workflows with zero API keys while preserving the exact production code paths when keys are supplied.
+Every outside service is optional. When its key is missing, the app uses a free local replacement:
+
+| Service | When the key is missing |
+| --- | --- |
+| Sign-in | Local accounts with a hashed password and a session cookie |
+| Browser | Chromium on the same computer |
+| AI extraction | A fixed sample answer (`mockExtractedData`) |
+
+The names of the environment variables are in `docs/ARCHITECTURE.md`.
+
+## Why
+
+The first run must be easy and free. The same code still uses the real service when a key exists, so nothing has to be rewritten later.
+
+## Options we rejected
+
+| Option | Why we rejected it |
+| --- | --- |
+| Require Clerk, BrightData and OpenAI keys | Three accounts, and possible cost, before the first workflow. This breaks the North Star. |
 
 ## Consequences
-- Live-key paths (Clerk, BrightData, live OpenAI) cannot be verified in keyless CI and must stay explicitly labeled as "Not verified" in `STATUS.md`.
-- Auth parity bugs can diverge between Clerk and local JWT if middleware or server actions assume Clerk-only APIs; always use `requireAuth()` / `getCurrentUserId()`.
+
+- Automatic checks without keys cannot prove that the real services work. `STATUS.md` must say how each service was checked.
+- Sign-in has two paths. Server code must always use `requireAuth()` or `getCurrentUserId()`, never Clerk directly.

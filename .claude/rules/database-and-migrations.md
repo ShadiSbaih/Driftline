@@ -1,6 +1,6 @@
 # Rules — Database & Migrations (Prisma + PostgreSQL / Neon)
 
-One testable concern per rule. See `docs/decisions/ADR-001-postgres-string-status.md`.
+One testable concern per rule. See `docs/decisions/ADR-006-neon-postgres.md`.
 
 1. **String status columns:** Store status/trigger/level fields as `String` and define allowed values in `types/*.ts` (do not introduce native Prisma `enum` blocks without an updated ADR).
 2. **Existing migrations are immutable:** Never edit or delete files under `prisma/migrations/`. Add a new migration for any schema change after human approval.

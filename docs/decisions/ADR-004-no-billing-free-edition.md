@@ -1,17 +1,28 @@
-# ADR-004 — Remove Billing, Credits, and Stripe (Personal Free Edition)
+# ADR-004: No billing, no credits, no Stripe
 
+- **Date:** 2026-12-13 (written down 2026-12-21)
 - **Status:** Accepted
-- **Date:** 2026-12-13 (documented 2026-12-21)
+- **Decided by:** Shadi (project owner)
 
 ## Context
-The original tutorial modeled a paid SaaS with Stripe checkout, credit balances, and credit deductions per task. Driftline in this repository is built for personal, free use.
+
+The tutorial that Driftline started from was a paid product with Stripe checkout and credits for each task. Driftline is a free personal tool.
 
 ## Decision
-Remove all Stripe SDK code, `/billing` routes, credit-balance tables/UI, and credit checks from workflow execution. Document this clearly so agents do not resurrect billing code from tutorial memory or stale notes.
 
-## Reasoning (WHY)
-Removing unused billing infrastructure eliminates payment-key requirements, reduces attack surface and maintenance overhead, and keeps the data model focused on scraping workflows (6 clean Prisma models).
+Remove all payment code: the Stripe library, the `/billing` page, the credit tables and the credit checks. Do not add them back.
+
+## Why
+
+Nobody pays for this app, so payment code brings only cost: more secret keys, more places to attack and more code to maintain.
+
+## Options we rejected
+
+| Option | Why we rejected it |
+| --- | --- |
+| Keep the Stripe code but hide it | Hidden code still needs keys, updates and security checks. An AI assistant could also think it is active and build on it. |
 
 ## Consequences
-- Old references in `docs/archive/FRONTEND-NOTES.legacy.md` (mentioning `types/billing.ts`, `lib/stripe/`, `/billing`, task credit costs) are obsolete and must be ignored.
-- If the app ever becomes a multi-tenant paid product, a brand-new spec and ADR must be written from scratch.
+
+- `docs/archive/FRONTEND-NOTES.legacy.md` still talks about billing. It is history, not truth.
+- If Driftline ever becomes a paid product, that needs a new ADR and a new spec first.

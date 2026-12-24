@@ -42,7 +42,7 @@ flowchart LR
 
 ## Database schema (PostgreSQL / Neon — `prisma/schema.prisma`)
 
-6 models; no Prisma `enum` blocks (`ADR-001`):
+6 models; no Prisma `enum` blocks (`ADR-006`):
 
 | Model | Purpose | Key constraints |
 | --- | --- | --- |

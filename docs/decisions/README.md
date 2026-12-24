@@ -6,29 +6,36 @@ ADRs record **decisions and WHY they were made** (the reason matters more than t
 
 | ADR | Title | Status |
 | --- | --- | --- |
-| `ADR-001` | [PostgreSQL (Neon) & String Status Fields](ADR-001-postgres-string-status.md) | Accepted |
+| `ADR-001` | [SQLite & statuses as text](ADR-001-sqlite-string-status.md) | Superseded by `ADR-006` |
 | `ADR-002` | [Keyless Fallbacks for Auth, Browser, and AI](ADR-002-keyless-fallbacks.md) | Accepted |
 | `ADR-003` | [Sequential Execution & Redundant `lastRun*` Fields](ADR-003-sequential-execution.md) | Accepted |
 | `ADR-004` | [Remove Billing / Stripe for Personal Free Edition](ADR-004-no-billing-free-edition.md) | Accepted |
 | `ADR-005` | [SSRF Guard & API Auth Boundaries](ADR-005-ssrf-guard-and-auth-boundaries.md) | Accepted |
+| `ADR-006` | [Neon PostgreSQL, statuses stay text](ADR-006-neon-postgres.md) | Accepted, replaces `ADR-001` |
 
 ## ADR template
 
 ```markdown
-# ADR-NNN — Title
+# ADR-NNN: Title
 
-- **Status:** Proposed | Accepted | On hold | Superseded
 - **Date:** YYYY-MM-DD
+- **Status:** Proposed | Accepted | On hold | Superseded by ADR-NNN
+- **Decided by:** [a person, never an AI]
 
 ## Context
-[What problem or constraint triggered this decision?]
+[What problem started this decision?]
 
 ## Decision
 [What we chose.]
 
-## Reasoning (WHY)
-[Why this choice fits our business/product context better than alternatives.]
+## Why
+[The reason. This is the most important part.]
+
+## Options we rejected
+[Each option, and why we said no.]
 
 ## Consequences
-[Trade-offs, risks, and what to revisit if context changes.]
+[What becomes harder, and when to look at this again.]
 ```
+
+Never rewrite an accepted decision. Write a new ADR and mark the old one as superseded.

@@ -1,19 +1,31 @@
-# ADR-003 — Sequential Phase Execution & Redundant `lastRun*` Fields
+# ADR-003: Run phases one after another
 
+- **Date:** 2026-12-13 (written down 2026-12-21)
 - **Status:** Accepted
-- **Date:** 2026-12-13 (documented 2026-12-21)
+- **Decided by:** Shadi (project owner)
 
 ## Context
-`flowToExecutionPlan` groups workflow nodes into numbered phases, and each workflow card on `/workflows` needs to display the latest execution status and timestamp efficiently.
+
+A workflow is a list of numbered phases. The workflows page also shows the last result of every workflow.
 
 ## Decision
-1. Execute phases strictly **sequentially** inside `lib/workflow/executeWorkflow.ts`, stopping immediately on the first failed phase.
-2. Cache `lastRunAt`, `lastRunId`, and `lastRunStatus` directly on `Workflow` (protected by a `lastRunId === executionId` race-condition guard in `finalizeWorkflowExecution`).
 
-## Reasoning (WHY)
-Scraping tasks share a single mutable Puppeteer `Browser`/`Page` runtime handle that cannot be safely serialized or mutated concurrently across parallel steps. Denormalizing `lastRun*` keeps the workflow list query simple and fast without joining/aggregating `WorkflowExecution` on every render.
+1. Run the phases strictly one after another in `lib/workflow/executeWorkflow.ts`. Stop at the first phase that fails.
+2. Keep a copy of the last run (`lastRunAt`, `lastRunId`, `lastRunStatus`) on the `Workflow` record. Update the status only if that run is still the newest one.
+
+## Why
+
+All phases share one open browser page. If two phases click or navigate at the same time, they break each other. The copy of the last run lets the workflows page load without searching all old runs.
+
+## Options we rejected
+
+| Option | Why we rejected it |
+| --- | --- |
+| Run independent phases in parallel | They would fight over the same browser page. |
+| A job queue with separate workers | One more service to install and run, which is too much for a personal tool. |
 
 ## Consequences
-- Long multi-branch workflows run slower than parallel execution would.
-- `Workflow.lastRun*` must always be updated through `executeWorkflow.ts`; manual DB edits can cause stale status display.
-- Revisit if workflows move to isolated stateless workers or a durable queue.
+
+- Long workflows are slower.
+- A run lives inside the web server. If the server stops, the run stops too.
+- Look at this decision again if Driftline moves to separate workers.

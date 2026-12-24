@@ -1,26 +1,45 @@
-# Product — Driftline
+# Product: Driftline
 
-Answers Brain Question #1 (**Why does this project exist?**) and Question #2 (**Main goal / North Star**).
+**The idea in one sentence:** Driftline helps people who collect data from websites to build and run a scraping workflow by drag and drop, because today they must write and repair a separate script for every site.
 
 ## Why it exists (the problem)
 
-Repeating web-scraping tasks (launching a browser, navigating pages, filling forms, extracting DOM text or structured JSON, and delivering results via webhook) normally require hand-writing brittle one-off scripts for each site. Driftline replaces that with a visual drag-and-drop workflow builder that runs locally for free — with zero mandatory paid API keys, credits, or subscriptions.
+Collecting data from a website often means the same steps: open a browser, go to a page, fill a form, read some text, and send the result somewhere. Today each site needs its own hand-written script. When the site changes, the script breaks and someone must repair it.
 
-## North Star (measurable)
+Driftline replaces the scripts with a visual canvas. It is free, you can run it on your own computer, and it asks for no paid API key (`docs/decisions/ADR-002-keyless-fallbacks.md`, `docs/decisions/ADR-004-no-billing-free-edition.md`).
 
-- A user can compose, validate, and run a 3-step scraping workflow (`Launch Browser → Page to HTML → Extract Text`) in **under 3 minutes** with **zero paid API keys**.
-- The deterministic keyless integration suite (`npm run test:integration`) passes **100% of core assertions** against the local fixture server (`127.0.0.1:3456`).
-- AI data extraction (`Extract Data with AI`) stays **safe and schema-valid** as measured per dimension in `evals/rubric.md` (≥ 98% JSON validity, ≥ 98% prompt-injection safety, ≥ 90% unknown-state handling when live OpenAI is enabled).
+## North Star
+
+A user can build, check and run a 3-step scraping workflow (`Launch browser`, `Page to HTML`, `Extract text`) in **under 3 minutes** with **zero paid API keys**.
+
+The quality limits for the AI step are kept in one place only: `evals/rubric.md`.
 
 ## Users
 
-| User | Context & Device | Language | Needs |
-| --- | --- | --- | --- |
-| Primary owner / developer | Desktop browser (React Flow editor is desktop-first), local or self-hosted deployment | English UI | Draw, save, validate, publish, schedule, and inspect scraping workflows and execution logs. |
-| External cron caller (optional) | Automated HTTP scheduler (e.g., Vercel Cron / system cron) | JSON/HTTP | Trigger due published workflows via `/api/workflows/cron` and `/api/workflows/execute`. |
+| User | Situation | What they need |
+| --- | --- | --- |
+| Workflow owner (main user) | Works on a desktop browser, English screens, on a local or self-hosted copy | Draw, save, check, publish, schedule and inspect workflows |
+| External scheduler (optional) | A program that calls Driftline over HTTP, not a person | Start the published workflows that are due (`specs/005-cron-scheduling-and-api.md`) |
 
-## Non-goals (Out of scope for the product)
+## Glossary
 
-- SaaS billing, Stripe checkout, credit packs, or invoicing (`ADR-004`).
-- Multi-tenant enterprise RBAC, teams, or public marketplace sharing.
-- Replacing custom anti-bot bypasses or CAPTCHA solving.
+Use these words with exactly this meaning in every file.
+
+| Word | Meaning |
+| --- | --- |
+| **Workflow** | A saved drawing of connected nodes that does one scraping job. It is a draft or published. |
+| **Task** | A type of step that Driftline knows, for example `CLICK_ELEMENT`. |
+| **Node** | One task placed on the canvas, with its own input values. |
+| **Execution plan** | The ordered list of phases that the planner makes from the nodes and their connections. |
+| **Phase** | One numbered step of the plan. Phases run one after another. |
+| **Execution** | One run of a workflow, with its status, results and logs. People also say "run". |
+| **Executor** | The server code that does the work of one task. |
+| **Credential** | A secret, such as an API key, that a user saves under a name. It is stored encrypted. |
+| **Keyless fallback** | The free local replacement that Driftline uses when an outside service has no key. |
+| **SSRF** | An attack that makes our server open a private address. The URL guard blocks it. |
+
+## What is NOT our goal
+
+- Payments, plans or credits (`docs/decisions/ADR-004-no-billing-free-edition.md`).
+- Teams, roles, or a public marketplace for workflows.
+- Solving CAPTCHAs or getting around anti-bot protection.

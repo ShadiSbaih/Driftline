@@ -2,7 +2,7 @@
 
 - **Status:** Implemented
 - **Source files:** `types/task.ts`, `types/appNode.ts`, `schema/workflows.ts`, `lib/workflow/task/*`, `lib/workflow/createFlowNode.ts`, `lib/workflow/executionPlan.ts`, `actions/workflows/{create,update,delete,duplicate,publish,unpublish}Workflow.ts`, `actions/workflows/getWorkflowsForUser.ts`, `app/workflow/editor/[workflowId]/*`
-- **Related ADR:** `ADR-001`, `ADR-003`, `ADR-004`
+- **Related ADR:** `ADR-006`, `ADR-003`, `ADR-004`
 
 ## 1. North Star
 A user can drag any of the **12 registered tasks** onto the React Flow canvas, connect handles, validate the graph with **0 false positives** for valid DAGs, and publish an immutable `executionPlan` snapshot.

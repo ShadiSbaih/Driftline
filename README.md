@@ -33,7 +33,7 @@
 | Workflow Tasks / Executors | **12 / 12** | `TaskRegistry` ↔ `ExecutorRegistry` |
 | Prisma Models (PostgreSQL / Neon) | **6** | `prisma/schema.prisma` |
 | Feature Specs & Test Sheets | **6 + 6** | `specs/001`–`006` |
-| Architecture Decision Records | **5** | `docs/decisions/ADR-001`–`005` |
+| Architecture Decision Records | **6** | `docs/decisions/ADR-001`–`006` |
 | Eval Cases (AI + Planner) | **14** | `evals/cases.json` |
 | Source Footprint | **~8,556 LOC** | `app` (75), `components` (36), `lib` (40), `actions` (19), `schema` (2), `types` (6), `evals` (1), `scripts` (2) |
 
@@ -201,7 +201,7 @@ sequenceDiagram
 
 ### 4. Workflow, Execution & Phase Lifecycle States
 
-All status fields are stored as plain `String` columns in PostgreSQL ([`ADR-001`](docs/decisions/ADR-001-postgres-string-status.md)) and typed via TypeScript enums in `types/workflow.ts`:
+All status fields are stored as plain `String` columns in PostgreSQL ([`ADR-006`](docs/decisions/ADR-006-neon-postgres.md)) and typed via TypeScript enums in `types/workflow.ts`:
 
 ```mermaid
 stateDiagram-v2
@@ -508,7 +508,7 @@ specs/                  Feature specs (001–006) and paired test sheets
 | [`docs/PRODUCT.md`](docs/PRODUCT.md) | Purpose, measurable North Star, users, and non-goals |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Layer responsibilities, schema, fallbacks, and trade-offs |
 | [`STATUS.md`](STATUS.md) | Live verification ledger and prioritized roadmap |
-| [`docs/decisions/README.md`](docs/decisions/README.md) | Architecture Decision Records (`ADR-001`–`ADR-005`) |
+| [`docs/decisions/README.md`](docs/decisions/README.md) | Architecture Decision Records (`ADR-001`–`ADR-006`) |
 | [`specs/README.md`](specs/README.md) | Feature specs (`001`–`006`) and test sheets |
 | [`evals/README.md`](evals/README.md) | Evaluation methodology, shadowing, and cost guardrails |
 | [`docs/RELEASE.md`](docs/RELEASE.md) | Release environments, checklist, and notes format |
@@ -517,6 +517,6 @@ specs/                  Feature specs (001–006) and paired test sheets
 
 ## Troubleshooting
 
-- **String status columns (`ADR-001`):** Status, trigger, and log-level columns are stored as `String` in PostgreSQL and typed in `types/*.ts` for portability ([`ADR-001`](docs/decisions/ADR-001-postgres-string-status.md)).
+- **String status columns (`ADR-006`):** Status, trigger, and log-level columns are stored as `String` in PostgreSQL and typed in `types/*.ts` for portability ([`ADR-006`](docs/decisions/ADR-006-neon-postgres.md)).
 - **Restricted networks / proxies:** Use `npm install --ignore-scripts`, set `PRISMA_ENGINES_MIRROR` if needed, then run `npx prisma generate` and `npx puppeteer browsers install chrome`.
 - **Verification status:** `prisma generate`, `prisma db push`, `typecheck`, `lint`, `eval:code`, and live **Neon PostgreSQL + Clerk + Browserless.io** execution pass locally. Live AI extraction via **Groq (`qwen/qwen3.8-27b`)** / OpenRouter / Ollama requires user-supplied `AI_API_KEY` (no OpenAI key needed); `test:integration` requires local Chromium or a remote CDP endpoint. See [`STATUS.md`](STATUS.md).
