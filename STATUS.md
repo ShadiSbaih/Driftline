@@ -6,14 +6,14 @@
 - All six features are built (`specs/README.md`).
 - Spec 001: 12 of 13 tests pass, also AC3 (a saved secret is never shown). See `tests/tests-001.md`.
 - Spec 003: 11 of 12 tests pass, 1 was checked by hand. The URL guard was fixed on 2026-12-24. See `tests/tests-003.md`.
+- Spec 004: the AI step now runs with no credential, as `ADR-002` says (fixed on 2026-12-24). See `tests/tests-004.md`.
 
 ## In progress
 - Course project "Build a Brain": proof in `EVIDENCE.md`, demo in `docs/DEMO.md`.
 
 ## Next
-1. AI step: the editor demands a credential, which breaks `ADR-002` (`tests/tests-004.md`, T07).
-2. Dashboard: runs on the last day of a month are lost if the server is not on UTC (`tests/tests-006.md`, T05).
-3. Update `next@14.2.5`, which has a known security warning.
+1. Dashboard: runs on the last day of a month are lost if the server is not on UTC (`tests/tests-006.md`, T05).
+2. Update `next@14.2.5`, which has a known security warning.
 
 ## Blocked / waiting
 - Live AI quality test: waits for an AI key (`tests/tests-004.md`, T05 and T06).

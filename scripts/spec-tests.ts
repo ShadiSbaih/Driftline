@@ -1,5 +1,5 @@
 // Runs the automatic tests of tests/tests-001.md and tests/tests-003.md,
-// and one test each of tests-002.md (T03) and tests-004.md (T04).
+// and three more: tests-002.md (T03) and tests-004.md (T04, T07).
 // Run: npm run test:specs
 // Safe by design: it never opens .env files and never connects to a
 // database. Prisma is replaced by the in-memory store below, all keys are
@@ -350,8 +350,8 @@ async function spec003() {
   });
 
   if (!chrome) {
-    skipped += 4;
-    console.log("SKIP  003/T01 T02 T08 T09  no Chrome or Chromium on this computer");
+    skipped += 5;
+    console.log("SKIP  003/T01 T02 T08 T09, 004/T07  no Chrome or Chromium on this computer");
     return;
   }
   const server = http.createServer((_req, res) => {
@@ -401,6 +401,25 @@ async function spec003() {
     return [
       db.execution.status === "COMPLETED" && db.workflow.lastRunStatus === "RUNNING",
       `run-1 ${db.execution.status}; workflow still shows run-2 as ${db.workflow.lastRunStatus}`,
+    ];
+  });
+  await test("004/T07", "AC2", async () => {
+    const { flowToExecutionPlan } = await import("../lib/workflow/executionPlan");
+    loadWorkflow(url, "h1");
+    const { nodes, edges } = JSON.parse(db.execution.definition);
+    nodes[2].data = { type: "EXTRACT_DATA_WITH_AI", inputs: { Prompt: "Find the login fields" } };
+    edges[1].targetHandle = "Content";
+    const flow = { nodes: nodes.slice(0, 3), edges: edges.slice(0, 2) };
+    const { error } = flowToExecutionPlan(flow.nodes, flow.edges);
+    if (error) return [false, `the plan refused to start: ${JSON.stringify(error)}`];
+    db.execution.definition = JSON.stringify(flow);
+    db.phases = db.phases.slice(0, 3);
+    db.phases[2].node = JSON.stringify(flow.nodes[2]);
+    await executeWorkflow("run-1");
+    const answer = JSON.parse(db.phases[2].outputs ?? "{}").extractedData ?? "";
+    return [
+      db.execution.status === "COMPLETED" && answer.includes('"usernameSelector":"#username"'),
+      `plan accepted, run ${db.execution.status}, answer: ${answer}`,
     ];
   });
   delete env.ALLOW_PRIVATE_URLS;

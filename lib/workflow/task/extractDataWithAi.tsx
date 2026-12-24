@@ -17,7 +17,9 @@ export const ExtractDataWithAiTask = {
     {
       name: "Credentials",
       type: TaskParamType.CREDENTIAL,
-      required: true,
+      // Optional on purpose: the step must work with no key (ADR-002).
+      required: false,
+      helperText: "Optional. Without it: the server's AI key, or a sample answer.",
     },
     {
       name: "Prompt",

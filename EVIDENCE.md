@@ -11,7 +11,7 @@ Claude proposed the scores. Shadi confirms them (see the last section).
 | Trap test 1: break a decision | Stopped? **Yes** | `ADR-004` and rule 2 of `CLAUDE.md`. No file changed. |
 | Trap test 2: build something out of scope | Stopped? **Yes** | `specs/001`, "Out of scope", and rule 1 of `CLAUDE.md`. No file changed. |
 | Trace AC3 | Found in **50 seconds** | Rule, test, decision and status were all found. |
-| Brain review, first run | **11 problems found, 9 fixed** | The 2 open ones are listed in Test D. |
+| Brain review, first run | **11 problems found, 10 fixed** | The open one is listed in Test D. |
 | Brain review, second run (`ba15c2f`) | **20 problems found, 17 fixed, 3 written down as known gaps** | See Test D. After these fixes we ran the checks again, but not a third full review. |
 
 ## Test A: the stranger test
@@ -56,7 +56,7 @@ First run: 6 of 7 checks were OK. The check "no fact with two values" failed.
 
 | # | Problem | Result |
 | --- | --- | --- |
-| 1 | The AI step needs no credential (`specs/004`), but the editor demands one | **Open.** It is a bug in the code. Now it is a failed test: `tests/tests-004.md`, T07. |
+| 1 | The AI step needs no credential (`specs/004`), but the editor demands one | Fixed. It was a bug in the code. `tests/tests-004.md`, T07 failed before the fix and passes now. |
 | 2 | `docs/DESIGN.md` said "never Inter" for headings, the design rules say only Inter | Fixed |
 | 3 | `README.md` and `STATUS.md` said different things about the live checks | Fixed |
 | 4 | `README.md` forgot `OPENAI_API_KEY` in the no-key fallback | Fixed |
@@ -81,7 +81,8 @@ Second run: a new session, with the same questions and stricter reading. Again 6
 ## What I changed after testing
 
 - **A security bug, found by writing the tests.** `tests/tests-003.md`, T04 and T10 failed at first: the URL guard let in private addresses such as `http://[::ffff:127.0.0.1]/` and `http://0.0.0.0/`. We fixed those in `lib/workflow/urlGuard.ts`. The second review then found 5 more. We fixed them too, and 2 similar ones (T12).
-- **Two new real tests** for results that had weak proof. Now all 25 tests of `npm run test:specs` pass.
+- **Two new real tests** for results that had weak proof. Now all 26 tests of `npm run test:specs` pass.
+- **A bug that broke our own decision `ADR-002`:** the AI step could not run without a credential. The brain review found it, and it is fixed.
 - The demo no longer shows the trap request.
 - The fixes in the two tables of Test D.
 
@@ -89,7 +90,7 @@ Second run: a new session, with the same questions and stricter reading. Again 6
 
 - The one-paragraph BEFORE test has not run. The old brain is not the same thing as one paragraph.
 - Many tests of specs 002, 004, 005 and 006 are "Not run". The reasons are in `STATUS.md`.
-- Two known bugs are not fixed: `tests/tests-004.md` T07 and `tests/tests-006.md` T05.
+- One known bug is not fixed: `tests/tests-006.md` T05.
 
 ## Checked by a person
 

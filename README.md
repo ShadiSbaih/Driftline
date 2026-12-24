@@ -326,7 +326,7 @@ Every task is split into a client-safe definition (`lib/workflow/task/*.tsx`) an
 | `WAIT_FOR_ELEMENT` | Wait For Element | — | `Web page*`, `Visibility*` (`visible`/`hidden`), `Selector*` | `Web page` | Waits for selector visibility state |
 | `PAGE_TO_HTML` | Get HTML from page | — | `Web page*` | `HTML`, `Web page` | Captures full serialized DOM HTML |
 | `EXTRACT_TEXT_FROM_ELEMENT` | Extract text from element | — | `HTML*`, `selector*` | `extracted text` | Cheerio CSS selector text extraction |
-| `EXTRACT_DATA_WITH_AI` | Extract data with AI | — | `Content*`, `Credentials*` (the editor still demands it: `tests/tests-004.md`, T07), `Prompt*` | `extractedData` | OpenAI-compatible JSON mode (`AI_BASE_URL` / `AI_MODEL` — e.g. Groq `qwen/qwen3.8-27b`; falls back to mock if keyless) |
+| `EXTRACT_DATA_WITH_AI` | Extract data with AI | — | `Content*`, `Credentials` (optional), `Prompt*` | `extractedData` | OpenAI-compatible JSON mode (`AI_BASE_URL` / `AI_MODEL` — e.g. Groq `qwen/qwen3.8-27b`; falls back to mock if keyless) |
 | `READ_PROPERTY_FROM_JSON` | Read property from JSON | — | `JSON*`, `propertyName*` | `propertyValue` | Parses JSON and reads named key |
 | `ADD_PROPERTY_TO_JSON` | Add property to JSON | — | `JSON*`, `propertyName*`, `propertyValue*` | `updatedJSON` | Appends/updates key and re-serializes |
 | `DELIVER_VIA_WEBHOOK` | Deliver via webhook | — | `Target URL*`, `Body` | — | Calls `assertPublicUrl`; POSTs `Body` or collected phase outputs |
@@ -463,7 +463,7 @@ Visit [http://localhost:3000](http://localhost:3000), register at `/sign-up`, an
 | `npm run build` | Compile production Next.js bundle |
 | `npm run eval:code` | Deterministic code-grader checks ($0): DAG planner (`3/3`) + fallback contract (`json_validity`, `schema_accuracy`) |
 | `npm run eval:ai` | Live AI eval harness (`--trials K`, `--max-cost-usd`, optional `--ai-judge`, `leaderboard.csv` + human calibration CSV) |
-| `npm run test:specs` | Automatic tests of specs 001 and 003, and one test each of 002 and 004. No database and no keys |
+| `npm run test:specs` | Automatic tests of specs 001 and 003, and some tests of 002 and 004. No database and no keys |
 | `npm run test:integration` | **Deletes all rows of the connected database.** End-to-end execution test against a local HTTP fixture (`127.0.0.1:3456`; needs `.env.local` with `ALLOW_PRIVATE_URLS=true` and Chromium) |
 
 ### Eval Dimensions (`evals/rubric.md`)

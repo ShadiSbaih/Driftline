@@ -19,6 +19,11 @@ import type { ParamProps } from "./ParamProps";
 // are selected in task params (notes-13 §9 / SYNTHESIS §17). This wires a
 // shadcn Select to the getCredentials server action and stores the chosen
 // credential's name as the param value, mirroring SelectParam.
+
+// Radix Select does not allow an empty item value. Credential names have at
+// most 30 characters, so this longer text can never be a real name.
+const NO_CREDENTIAL = "__no_credential_selected_for_this_step__";
+
 export default function CredentialParam({
   param,
   value,
@@ -40,8 +45,8 @@ export default function CredentialParam({
         {param.required && <span className="ml-1 text-alert-red">*</span>}
       </Label>
       <Select
-        value={value || undefined}
-        onValueChange={updateValue}
+        value={value ?? ""}
+        onValueChange={(next) => updateValue(next === NO_CREDENTIAL ? "" : next)}
         disabled={disabled || credentialsQuery.isLoading}
       >
         <SelectTrigger
@@ -60,6 +65,9 @@ export default function CredentialParam({
           />
         </SelectTrigger>
         <SelectContent className="nowheel">
+          {!param.required && value && (
+            <SelectItem value={NO_CREDENTIAL}>No credential</SelectItem>
+          )}
           {credentialsQuery.isError ? (
             <div className="px-2 py-2 text-xs text-alert-red">
               Failed to load credentials.{" "}
