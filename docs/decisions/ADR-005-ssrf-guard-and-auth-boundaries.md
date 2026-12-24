@@ -30,4 +30,4 @@ One bad address could let a workflow read private pages inside the network, or t
 - An outside scheduler must send `Authorization: Bearer <API_SECRET>`.
 - Local test pages need `ALLOW_PRIVATE_URLS=true`, only on a developer's computer.
 - **Known limit:** the guard checks the first address only. If a public page redirects to a private one, the guard does not check again.
-- **Lesson of 2026-12-24:** the guard missed private addresses in unusual spellings, such as `[::ffff:127.0.0.1]` and `[fd00::1]`. Tests T04 and T10 in `tests/tests-003.md` found it, and now protect the fix.
+- **Lesson of 2026-12-24:** the guard missed private addresses in unusual spellings, such as `[::ffff:127.0.0.1]` and `[fd00::1]`. Tests T04, T10 and T12 in `tests/tests-003.md` protect the fix. The first fix compared text and missed more spellings, so the guard now compares numbers.

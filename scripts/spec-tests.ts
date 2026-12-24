@@ -330,8 +330,9 @@ async function spec003() {
   await guard("003/T03", "AC2", ["http://localhost/", "http://127.0.0.1/", "http://10.0.0.1/", "http://172.16.0.1/", "http://192.168.1.1/", "http://169.254.169.254/latest/meta-data/"], true);
   await guard("003/T04", "AC2", ["http://[::1]/", "http://[fe80::1]/", "http://[::ffff:127.0.0.1]/", "http://[::ffff:a9fe:a9fe]/", "http://0.0.0.0/", "http://2130706433/"], true);
   await guard("003/T10", "AC2", ["http://[fd00::1]/", "http://[fc00::1]/", "http://[::]/"], true);
+  await guard("003/T12", "AC2", ["http://[::127.0.0.1]/", "http://[::a9fe:a9fe]/", "http://[fe90::1]/", "http://[64:ff9b::7f00:1]/", "http://100.64.0.1/", "http://[fec0::1]/", "http://[2002:7f00:1::]/"], true);
   await guard("003/T05", "AC7", ["", "not a url", "file:///etc/passwd", "javascript:alert(1)", "ftp://example.test/"], true);
-  await guard("003/T06", "AC2", ["http://93.184.216.34/", "https://[2606:4700:4700::1111]/"], false);
+  await guard("003/T06", "AC2", ["http://93.184.216.34/", "https://[2606:4700:4700::1111]/", "http://[64:ff9b::5db8:d822]/", "http://100.63.255.255/", "http://100.128.0.1/"], false);
 
   await test("003/T07", "AC6", async () => {
     let calls = 0;

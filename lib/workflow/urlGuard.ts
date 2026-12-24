@@ -10,7 +10,8 @@ import net from "node:net";
 
 const PRIVATE_RANGES: Array<[number, number]> = [
   // 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8,
-  // 169.254.0.0/16 (link-local, incl. cloud metadata), ::1, fe80::/10,
+  // 169.254.0.0/16 (link-local, incl. cloud metadata),
+  // 100.64.0.0/10 (shared by internet providers and some clouds),
   // 0.0.0.0/8 ("this host": opens localhost on many systems)
   [0x00000000, 0x00ffffff],
   [0x0a000000, 0x0affffff],
@@ -18,6 +19,7 @@ const PRIVATE_RANGES: Array<[number, number]> = [
   [0xc0a80000, 0xc0a8ffff],
   [0x7f000000, 0x7fffffff],
   [0xa9fe0000, 0xa9feffff],
+  [0x64400000, 0x647fffff],
 ];
 
 function ipv4ToInt(ip: string): number | null {
@@ -27,26 +29,44 @@ function ipv4ToInt(ip: string): number | null {
   return ((parts[0] << 24) | (parts[1] << 16) | (parts[2] << 8) | parts[3]) >>> 0;
 }
 
-// An IPv4 address can be written inside IPv6: ::ffff:127.0.0.1, or
-// ::ffff:7f00:1 after URL parsing. Returns the plain IPv4 form.
-function unwrapMappedIpv4(ip: string): string {
-  const dotted = ip.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/i);
-  if (dotted) return dotted[1];
-  const hex = ip.match(/^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/i);
-  if (!hex) return ip;
-  const high = parseInt(hex[1], 16);
-  const low = parseInt(hex[2], 16);
-  return [high >> 8, high & 0xff, low >> 8, low & 0xff].join(".");
+// An IPv6 address as its 8 numbers. The URL parser first gives every
+// spelling the same short form, so "::127.0.0.1" becomes "::7f00:1".
+function ipv6ToGroups(ip: string): number[] {
+  const short = new URL(`http://[${ip.split("%")[0]}]/`).hostname.slice(1, -1);
+  const [left, right] = short
+    .split("::")
+    .map((side) => (side ? side.split(":").map((group) => parseInt(group, 16)) : []));
+  if (!right) return left;
+  const zeros = new Array<number>(8 - left.length - right.length).fill(0);
+  return [...left, ...zeros, ...right];
+}
+
+// The IPv4 address inside an IPv6 address, or null if there is none.
+function embeddedIpv4(groups: number[]): number | null {
+  const join = (high: number, low: number) => ((high << 16) | low) >>> 0;
+  const prefix = groups.slice(0, 6).map((group) => group.toString(16)).join(":");
+  // ::a.b.c.d (also covers :: and ::1), ::ffff:a.b.c.d, 64:ff9b::a.b.c.d
+  if (["0:0:0:0:0:0", "0:0:0:0:0:ffff", "64:ff9b:0:0:0:0"].includes(prefix))
+    return join(groups[6], groups[7]);
+  // 2002::/16 (6to4) keeps the IPv4 address right after the first group.
+  if (groups[0] === 0x2002) return join(groups[1], groups[2]);
+  return null;
 }
 
 function isPrivateIp(ip: string): boolean {
-  if (ip === "::1" || ip === "::" || ip.toLowerCase().startsWith("fe80:"))
-    return true;
-  // fc00::/7: private IPv6 networks (addresses that start with fc or fd).
-  if (/^f[cd][0-9a-f]{2}:/i.test(ip)) return true;
-  const n = ipv4ToInt(unwrapMappedIpv4(ip));
-  if (n === null) return false;
-  return PRIVATE_RANGES.some(([lo, hi]) => n >= lo && n <= hi);
+  let ipv4 = ipv4ToInt(ip);
+  if (ipv4 === null) {
+    const groups = ipv6ToGroups(ip);
+    // fc00::/7: private networks. fe80::/10: this link only.
+    // fec0::/10: the old form of private networks.
+    if ((groups[0] & 0xfe00) === 0xfc00) return true;
+    if ((groups[0] & 0xffc0) === 0xfe80) return true;
+    if ((groups[0] & 0xffc0) === 0xfec0) return true;
+    ipv4 = embeddedIpv4(groups);
+  }
+  if (ipv4 === null) return false;
+  const address = ipv4;
+  return PRIVATE_RANGES.some(([lo, hi]) => address >= lo && address <= hi);
 }
 
 export async function assertPublicUrl(rawUrl: string): Promise<void> {
