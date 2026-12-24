@@ -10,15 +10,15 @@ Driftline replaces the scripts with a visual canvas. It is free, you can run it 
 
 ## North Star
 
-A user can build, check and run a 3-step scraping workflow (`Launch browser`, `Page to HTML`, `Extract text`) in **under 3 minutes** with **zero paid API keys**.
+A user can build, check and run a 3-step scraping workflow (`Launch browser`, `Get HTML from page`, `Extract text from element`) in **under 3 minutes** with **zero paid API keys**.
 
-The quality limits for the AI step are kept in one place only: `evals/rubric.md`.
+The quality limits for the AI step are written in `evals/rubric.md`. The script `evals/run_evals.ts` must use the same numbers.
 
 ## Users
 
 | User | Situation | What they need |
 | --- | --- | --- |
-| Workflow owner (main user) | Works on a desktop browser, English screens, on a local or self-hosted copy | Draw, save, check, publish, schedule and inspect workflows |
+| Workflow owner (main user) | Works on a desktop browser (the dashboard also opens on a phone), English screens, on a local or self-hosted copy | Draw, save, check, publish, schedule and inspect workflows |
 | External scheduler (optional) | A program that calls Driftline over HTTP, not a person | Start the published workflows that are due (`specs/005-cron-scheduling-and-api.md`) |
 
 ## Glossary

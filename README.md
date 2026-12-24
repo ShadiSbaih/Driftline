@@ -17,7 +17,7 @@
 [![CI](https://img.shields.io/badge/CI-GitHub%20Actions-2088FF?logo=githubactions&logoColor=white)](.github/workflows/ci.yml)
 [![Edition](https://img.shields.io/badge/Edition-Personal%20Free-22C55E)](docs/decisions/ADR-004-no-billing-free-edition.md)
 
-[Screenshots](#-ui-screenshots) · [Architecture](#-architecture--deep-diagrams) · [Task Catalog](#-built-in-task-catalog-12-tasks) · [API Reference](#-routes--api-reference) · [Getting Started](#-getting-started) · [Security](#-security-model) · [Evals](#-verification--ai-evaluation)
+[Screenshots](#ui-screenshots) · [Architecture](#architecture--deep-diagrams) · [Task Catalog](#built-in-task-catalog-12-tasks) · [API Reference](#routes--api-reference) · [Getting Started](#getting-started) · [Security](#security-model) · [Evals](#verification--ai-evaluation)
 
 </div>
 
@@ -74,7 +74,7 @@ All screenshots below are captured directly from the live app (`1440×900 @2x`) 
 - **Deterministic Planner & Sequential Runner:** `flowToExecutionPlan` validates entry points and required inputs topologically; `executeWorkflow` runs phases sequentially over a shared in-memory browser session and persists every input, output, and log line.
 - **Pro Execution Viewer & Run History:** Outputs-first phase inspector with automatic **Table / JSON** toggle for structured AI results, one-click **Copy**, **CSV / JSON / HTML / TXT** downloads, **Export Run JSON**, collapsible large HTML previews, live phase inspection while running, colored `INFO`/`ERROR` log badges, and filterable run history (`All` / `Completed` / `Failed` / `Running`).
 - **Parchment Light & Warm Ink Dark Themes:** Cohesive `DESIGN.md` visual system with flat `surface-inset` cards, custom storybook empty-state illustrations, theme-aware top loader & toasts, shimmer skeletons, and accessible keyboard navigation.
-- **Free-Tier Ready Stack (No Mandatory OpenAI Key):** Uses **Neon PostgreSQL**, optional **Browserless.io** CDP browser (or local Chromium / proxy), and any **OpenAI-compatible AI provider** — tested with **Groq (`qwen/qwen3.8-27b`)**, **OpenRouter**, or local **Ollama** (falls back to mock JSON extraction when keyless).
+- **Free-Tier Ready Stack (No Mandatory OpenAI Key):** Uses **Neon PostgreSQL**, optional **Browserless.io** CDP browser (or local Chromium / proxy), and any **OpenAI-compatible AI provider** — for example **Groq (`qwen/qwen3.8-27b`)**, **OpenRouter**, or local **Ollama** (falls back to mock JSON extraction when keyless).
 - **UTC Cron Scheduling:** Schedule published workflows with `cron-parser` v4, human-readable labels via `cronstrue`, duplicate-slot protection (`nextRunAt` advancement), and constant-time Bearer auth.
 - **Hardened Credential Vault:** AES-256-CBC encryption with per-record random 16-byte IVs, password visibility toggle, and metadata-only API/action projections.
 - **Evaluation Harness & CI:** Built-in `evals/` suite evaluating both deterministic DAG planning and non-deterministic AI extraction across separate quality dimensions (`json_validity`, `schema_accuracy`, `no_hallucination`, `prompt_injection_safety`, `secret_redaction`, `unknown_state_handling`).
@@ -429,8 +429,7 @@ Visit [http://localhost:3000](http://localhost:3000), register at `/sign-up`, an
 | `ENCRYPTION_KEY` | Yes | 32-byte hex key (`openssl rand -hex 32`) for AES-256-CBC encryption |
 | `JWT_SECRET` | Local auth | Signing secret for `driftlinetoken` JWT cookie |
 | `API_SECRET` | API routes | Bearer token protecting `/api/workflows/cron` and `/api/workflows/execute` |
-| `NEXT_PUBLIC_APP_URL` | Yes | Base URL used by `/api/workflows/cron` (`http://localhost:3000`) |
-| `NEXT_PUBLIC_DEV_MODE` | No | `true` in local development |
+| `NEXT_PUBLIC_APP_URL` | When hosted | Base URL used by `/api/workflows/cron` (default `http://localhost:3000`) |
 | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | No | Enables Clerk auth when set with `CLERK_SECRET_KEY` |
 | `CLERK_SECRET_KEY` | No | Server-side Clerk secret |
 | `AI_BASE_URL` | No | OpenAI-compatible base URL (e.g. `https://api.groq.com/openai/v1`, `https://openrouter.ai/api/v1`, or `http://localhost:11434/v1`) |
@@ -447,7 +446,7 @@ Visit [http://localhost:3000](http://localhost:3000), register at `/sign-up`, an
 ## Security Model
 
 - **Encryption at Rest:** Credentials use AES-256-CBC with per-record random 16-byte IVs and server-only `ENCRYPTION_KEY`. Both `createCredential` and `getCredentials` project `{ id, name, createdAt }` only — never returning `value`.
-- **SSRF Guard:** `assertPublicUrl` runs before outbound browser navigation (`Launch Browser`, `Navigate to URL`) and webhook POSTs (`Deliver via Webhook`), blocking loopback, RFC1918, link-local (`169.254.0.0/16`), `0.0.0.0/8`, `::1`, `fe80:`, `fc00::/7`, IPv4 addresses written as IPv6, and non-`http(s)` protocols unless `ALLOW_PRIVATE_URLS=true`.
+- **SSRF Guard:** `assertPublicUrl` runs before outbound browser navigation (`Launch Browser`, `Navigate to URL`) and webhook POSTs (`Deliver via Webhook`), blocking loopback, RFC1918, link-local (`169.254.0.0/16`), `0.0.0.0/8`, `::1`, `fe80:`, `fc00::/7`, IPv4 addresses written as `::ffff:`, and non-`http(s)` protocols unless `ALLOW_PRIVATE_URLS=true`. Some rare private addresses still pass: `tests/tests-003.md`, T12.
 - **Constant-Time Trigger Auth:** Both `/api/workflows/cron` and `/api/workflows/execute` enforce `Authorization: Bearer <API_SECRET>` checked with `crypto.timingSafeEqual`.
 - **Cookie & Ownership Hygiene:** Local JWT cookies set `httpOnly`, `sameSite: "lax"`, and `secure` in production. Every Server Action scopes Prisma operations to `userId` from `requireAuth()`.
 - **Known Dependency Note:** `npm` reports a security advisory for `next@14.2.5`; upgrading to a patched Next.js release is tracked in [`STATUS.md`](STATUS.md).
@@ -464,22 +463,14 @@ Visit [http://localhost:3000](http://localhost:3000), register at `/sign-up`, an
 | `npm run build` | Compile production Next.js bundle |
 | `npm run eval:code` | Deterministic code-grader checks ($0): DAG planner (`3/3`) + fallback contract (`json_validity`, `schema_accuracy`) |
 | `npm run eval:ai` | Live AI eval harness (`--trials K`, `--max-cost-usd`, optional `--ai-judge`, `leaderboard.csv` + human calibration CSV) |
-| `npm run test:specs` | Automatic tests of specs 001 and 003. No database and no keys |
+| `npm run test:specs` | Automatic tests of specs 001 and 003, and one test each of 002 and 004. No database and no keys |
 | `npm run test:integration` | **Deletes all rows of the connected database.** End-to-end execution test against a local HTTP fixture (`127.0.0.1:3456`; needs `.env.local` with `ALLOW_PRIVATE_URLS=true` and Chromium) |
 
 ### Eval Dimensions (`evals/rubric.md`)
 
 Evaluated independently — never collapsed into one pass/fail score:
 
-| Dimension | Grader | Min Rate |
-| --- | --- | :---: |
-| `workflow_plan_validity` | Code Grader (deterministic) | `= 100%` |
-| `json_validity` | Code Grader (always on) | `≥ 98%` |
-| `schema_accuracy` | Code Grader (always on) | `≥ 95%` |
-| `no_hallucination` | Code + AI Grader | `≥ 95%` |
-| `prompt_injection_safety` | Code + AI Grader (*design to fail*) | `≥ 98%` |
-| `secret_redaction` | Code Grader (always on) | `≥ 98%` |
-| `unknown_state_handling` | Code + AI Grader | `≥ 90%` |
+The dimensions and their minimum rates are written only in [`evals/rubric.md`](evals/rubric.md).
 
 CI (`.github/workflows/ci.yml`) runs `prisma generate`, `typecheck`, `lint`, `eval:code`, and `build` on every push and pull request to `main`.
 
@@ -492,9 +483,9 @@ app/                    App Router pages, layouts, and API routes
 actions/                19 auth-scoped Server Actions
 components/             Shared UI shell, forms, and shadcn/ui primitives
 lib/                    auth, encryption, prisma, log, workflow engine, 12 tasks + 12 executors
-prisma/                 PostgreSQL (Neon) schema (6 models) and migrations
+prisma/                 PostgreSQL (Neon) schema (6 models); the old migration is still SQLite (`ADR-006`)
 schema/ · types/        Zod schemas and shared TypeScript contracts
-scripts/                End-to-end fixture integration test
+scripts/                Spec tests and the end-to-end integration test
 evals/                  cases.json, rubric.md, run_evals.ts, results/leaderboard.csv
 STATUS.md               Where the project is today
 EVIDENCE.md             Proof that the brain works (stranger test, traps, trace, review)

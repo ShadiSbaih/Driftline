@@ -56,7 +56,7 @@ Every run ends with a clear result: **each phase has a status, its data and its 
 
 | ID | Rule | Given / when / then |
 | --- | --- | --- |
-| **AC1** | R1, R3, R7 | Given a local test page and the workflow `Launch browser`, `Page to HTML`, `Extract text`, when it runs, then every phase is `COMPLETED`, the text is `Quotes to Scrape` and at least 3 logs are saved. |
+| **AC1** | R1, R3, R7 | Given a local test page and the workflow `Launch browser`, `Get HTML from page`, `Extract text from element`, when it runs, then every phase is `COMPLETED`, the text is `Quotes to Scrape` and at least 3 logs are saved. |
 | **AC2** | R4 | Given the guard is on, when an address is private in any spelling, then it is blocked. A public address is allowed. |
 | **AC3** | R8 | Given a run finishes, when we look at the browser, then it is closed. |
 | **AC4** | R9 | Given run 2 started after run 1, when run 1 finishes, then the workflow still shows the status of run 2. |

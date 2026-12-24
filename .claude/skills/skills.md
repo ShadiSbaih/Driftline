@@ -1,6 +1,6 @@
 # Skills Policy (`skills.md`)
 
-Per Lecture 08 of *AI in the Workplace*: skills are **not** auto-triggered implicitly across unrelated sessions. This prevents wrong-skill activation and saves tokens.
+Per Lecture 08 of *AI in the Workplace*: start a skill by its name. This prevents the wrong skill and saves tokens. Claude can also see the list and may suggest one, because no setting blocks that.
 
 ## Invocation rule
 

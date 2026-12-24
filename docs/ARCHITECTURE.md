@@ -64,7 +64,7 @@ flowchart LR
 
 ## One run, step by step
 
-1. The user presses Run. `actions/workflows/runWorkflow.ts` checks the owner and makes the execution plan.
+1. The user presses Run. `actions/workflows/runWorkflow.ts` checks the owner. A draft gets a new execution plan. A published workflow uses its saved plan.
 2. It saves one execution and its phases, starts `lib/workflow/executeWorkflow.ts`, and opens the result page.
 3. The engine takes the phases in order. For each one it collects the inputs, finds the executor in `lib/workflow/executor/registry.ts` and runs it.
 4. It saves the status, inputs, outputs and logs of the phase. At the end it saves the result and closes the browser.

@@ -1,4 +1,5 @@
-// Runs the automatic tests of tests/tests-001.md and tests/tests-003.md.
+// Runs the automatic tests of tests/tests-001.md and tests/tests-003.md,
+// and one test each of tests-002.md (T03) and tests-004.md (T04).
 // Run: npm run test:specs
 // Safe by design: it never opens .env files and never connects to a
 // database. Prisma is replaced by the in-memory store below, all keys are
@@ -17,6 +18,9 @@ for (const name of [
   "ALLOW_PRIVATE_URLS",
   "BRIGHTDATA_WS_URL",
   "BRIGHTDATA_PROXY_SERVER",
+  "AI_API_KEY",
+  "OPENAI_API_KEY",
+  "AI_BASE_URL",
 ]) {
   delete env[name];
 }
@@ -402,9 +406,38 @@ async function spec003() {
   server.close();
 }
 
+async function specs002And004() {
+  console.log("\nSpecs 002 and 004: plan order, and the AI step with no key");
+  const { flowToExecutionPlan } = await import("../lib/workflow/executionPlan");
+  const { ExtractDataWithAiExecutor } = await import("../lib/workflow/executor/extractDataWithAiExecutor");
+  const { createLogCollector } = await import("../lib/log");
+
+  await test("002/T03", "AC3", async () => {
+    loadWorkflow("https://example.test", "h1");
+    const { nodes, edges } = JSON.parse(db.execution.definition);
+    const reversed = nodes.slice(0, 3).reverse();
+    const used = edges.filter((e: Row) => e.target !== "n4");
+    const { executionPlan } = flowToExecutionPlan(reversed, used);
+    const order = (executionPlan ?? []).map((p: Row) => `${p.phase}:${p.nodes.map((n: any) => n.id ?? n)}`).join(" ");
+    return [order === "1:n1 2:n2 3:n3", `phases: ${order}`];
+  });
+  await test("004/T04", "AC2", async () => {
+    const outputs: Row = {};
+    const ok = await (ExtractDataWithAiExecutor as any)({
+      getInput: (name: string) => ({ Content: "<h1>Login</h1>", Prompt: "Find the login fields" } as Row)[name],
+      setOutput: (name: string, value: string) => { outputs[name] = value; },
+      log: createLogCollector(),
+      userId: "owner-a",
+    });
+    const expected = JSON.stringify({ usernameSelector: "#username", passwordSelector: "#password", loginSelector: "input[type='submit']" });
+    return [ok === true && outputs.extractedData === expected, `real AI step returned: ${outputs.extractedData}`];
+  });
+}
+
 async function main() {
   await spec001();
   await spec003();
+  await specs002And004();
   console.log(`\n${passed} passed, ${failed} failed, ${skipped} skipped`);
   process.exit(failed ? 1 : 0);
 }

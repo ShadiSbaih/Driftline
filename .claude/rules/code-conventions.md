@@ -2,8 +2,8 @@
 
 One testable concern per rule.
 
-1. **Server-only guards:** Every module under `lib/` that imports Prisma, Puppeteer, crypto, `jsonwebtoken`, or `next/headers` must start with `import "server-only";`.
-2. **Input validation with Zod:** Validate all Server Action form payloads and API route bodies using `zod` schemas in `schema/` or route-local schemas.
+1. **Server-only guards:** Every module under `lib/` that imports Prisma, Puppeteer, crypto, `jsonwebtoken`, or `next/headers` must start with `import "server-only";`. Known exception today: `lib/prisma.ts`.
+2. **Input validation with Zod:** Validate all Server Action form payloads and API route bodies using `zod` schemas in `schema/` or route-local schemas. Known gap today: `updateWorkflow.ts`, `runWorkflow.ts` and `updateWorkflowCron.ts` check their input without `zod`.
 3. **`cron-parser` v4 API:** Import `{ parseExpression } from "cron-parser"`. Do not use `CronExpressionParser` (not exported in `cron-parser@4.9.0`).
 4. **Static middleware matcher:** Keep `config.matcher` in `middleware.ts` as a static literal array (Next.js cannot statically parse conditionals there).
 5. **No billing/Stripe resurrection:** Do not create `lib/stripe/`, `types/billing.ts`, `/billing`, or credit-deduction logic (`ADR-004`).

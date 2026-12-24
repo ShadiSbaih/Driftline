@@ -3,6 +3,8 @@
 > **Research date:** 2026-12-21  
 > **Scope:** Primary-source documentation audit of free-tier and local OpenAI-compatible LLM options for Driftline's `EXTRACT_DATA_WITH_AI` node. No application code or `README.md` was modified.
 
+> **History, not truth:** this shows the code before `AI_BASE_URL` and `AI_MODEL` were added. For today, see `docs/ARCHITECTURE.md`.
+
 ## Clarification: Driftline Uses `gpt-4o-mini`, Not `gpt-4o`
 
 Driftline does **not** call `gpt-4o`. In [`lib/workflow/executor/extractDataWithAiExecutor.ts`](../../lib/workflow/executor/extractDataWithAiExecutor.ts) (lines 60–71), it uses the existing `openai` Node SDK (`^4.73.0`, see [`package.json`](../../package.json)) to call:

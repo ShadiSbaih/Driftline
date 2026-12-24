@@ -31,11 +31,12 @@ Task (cases.json)
   ```bash
   npm run eval:code
   ```
-  Validates `evals/cases.json`, runs deterministic `flowToExecutionPlan` cases, runs keyless `ExtractDataWithAiExecutor` fallback validation, and checks every Code Grader assertion without calling OpenAI.
+  Validates `evals/cases.json`, runs the `flowToExecutionPlan` cases (error type and number of phases), and grades one fixed sample answer to check the Code Grader itself. It does not call OpenAI and does not run the real AI step. `npm run test:specs` runs the real step without a key.
 - **Live mode (paid, requires `AI_API_KEY` or `OPENAI_API_KEY`, and human approval):**
   ```bash
   npm run eval:ai -- --trials 3 --max-cost-usd 0.50
   ```
+  **Known gap:** this mode uses its own, stricter prompt (`evals/run_evals.ts`), not the prompt of the product (`extractDataWithAiExecutor.ts`). Use one shared prompt before you trust a live score.
   Add `--model <model>` to compare models (experimental design: **start expensive/capable → step down to cheapest that meets every rubric threshold**), and `--ai-judge` to enable the optional AI grader.
 
 ## Shadowing & Golden Path

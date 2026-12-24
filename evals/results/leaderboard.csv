@@ -5,3 +5,4 @@ timestamp,mode,model,trials,cost_usd,avg_latency_ms,dimensions_json
 2026-12-21T16:38:47.583Z,code,code-only,1,0.0000,0,"{""workflow_plan_validity"":""3/3 (100.0%)"",""json_validity"":""1/1 (100.0%)"",""schema_accuracy"":""1/1 (100.0%)""}"
 2026-12-21T21:40:36.541Z,code,code-only,1,0.0000,0,"{""workflow_plan_validity"":""3/3 (100.0%)"",""json_validity"":""1/1 (100.0%)"",""schema_accuracy"":""1/1 (100.0%)""}"
 2026-12-24T14:36:22.986Z,code,code-only,1,0.0000,0,"{""workflow_plan_validity"":""3/3 (100.0%)"",""json_validity"":""1/1 (100.0%)"",""schema_accuracy"":""1/1 (100.0%)""}"
+2026-12-24T14:57:45.163Z,code,code-only,1,0.0000,0,"{""workflow_plan_validity"":""3/3 (100.0%)"",""json_validity"":""1/1 (100.0%)"",""schema_accuracy"":""1/1 (100.0%)""}"

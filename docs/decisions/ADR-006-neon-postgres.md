@@ -11,7 +11,7 @@
 ## Decision
 
 1. Use PostgreSQL hosted on Neon as the only database.
-2. Keep every status, trigger and log level as a plain `String`. The allowed values stay in `types/workflow.ts` and `lib/log.ts`.
+2. Keep every status, trigger and log level as a plain `String`. The allowed values stay in our TypeScript code: `types/`, and `lib/log.ts` for log levels.
 
 ## Why
 

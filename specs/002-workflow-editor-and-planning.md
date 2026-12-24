@@ -12,7 +12,7 @@ A user can drag any of the **12 registered tasks** onto the React Flow canvas, c
 - **Authenticated owner** on desktop browser (React Flow canvas), English UI.
 
 ## 3. User stories
-1. As a user, I create, rename/update, duplicate, and delete workflows scoped to my `userId`.
+1. As a user, I create, edit, duplicate, and delete workflows scoped to my `userId`.
 2. As a user, I build a graph from 12 task types (`LAUNCH_BROWSER`, `PAGE_TO_HTML`, `EXTRACT_TEXT_FROM_ELEMENT`, `FILL_INPUT`, `CLICK_ELEMENT`, `WAIT_FOR_ELEMENT`, `DELIVER_VIA_WEBHOOK`, `EXTRACT_DATA_WITH_AI`, `READ_PROPERTY_FROM_JSON`, `ADD_PROPERTY_TO_JSON`, `NAVIGATE_TO_URL`, `SCROLL_TO_ELEMENT`).
 3. As a user, I publish a valid workflow (storing `status = "PUBLISHED"` and `executionPlan` JSON) or unpublish it back to `"DRAFT"` (clearing `executionPlan`).
 
