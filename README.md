@@ -463,7 +463,7 @@ Visit [http://localhost:3000](http://localhost:3000), register at `/sign-up`, an
 | `npm run build` | Compile production Next.js bundle |
 | `npm run eval:code` | Deterministic code-grader checks ($0): DAG planner (`3/3`) + fallback contract (`json_validity`, `schema_accuracy`) |
 | `npm run eval:ai` | Live AI eval harness (`--trials K`, `--max-cost-usd`, optional `--ai-judge`, `leaderboard.csv` + human calibration CSV) |
-| `npm run test:specs` | Automatic tests of specs 001 and 003, and some tests of 002 and 004. No database and no keys |
+| `npm run test:specs` | Automatic tests of specs 001, 003 and 006, and some tests of 002 and 004. No database and no keys |
 | `npm run test:integration` | **Deletes all rows of the connected database.** End-to-end execution test against a local HTTP fixture (`127.0.0.1:3456`; needs `.env.local` with `ALLOW_PRIVATE_URLS=true` and Chromium) |
 
 ### Eval Dimensions (`evals/rubric.md`)

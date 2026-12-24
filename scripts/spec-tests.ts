@@ -1,4 +1,4 @@
-// Runs the automatic tests of tests/tests-001.md and tests/tests-003.md,
+// Runs the automatic tests of tests/tests-001.md, tests-003.md and tests-006.md,
 // and three more: tests-002.md (T03) and tests-004.md (T04, T07).
 // Run: npm run test:specs
 // Safe by design: it never opens .env files and never connects to a
@@ -33,12 +33,20 @@ const db = {
   workflow: {} as Row,
   execution: {} as Row,
   phases: [] as Row[],
+  runs: [] as Row[], // for the dashboard: { userId, status, createdAt, phases }
 };
 let nextId = 1;
 const pick = (row: Row, select?: Row) =>
   select
     ? Object.fromEntries(Object.keys(select).map((key) => [key, row[key]]))
     : row;
+
+const runsFor = ({ userId, createdAt }: Row) =>
+  db.runs.filter(
+    (run) =>
+      run.userId === userId &&
+      (!createdAt || (run.createdAt >= createdAt.gte && run.createdAt <= createdAt.lte))
+  );
 
 (globalThis as any).prisma = {
   localUser: {
@@ -76,12 +84,20 @@ const pick = (row: Row, select?: Row) =>
       phases: db.phases,
     }),
     update: async ({ data }: any) => Object.assign(db.execution, data),
+    findMany: async ({ where, select }: any) => runsFor(where).map((run) => pick(run, select)),
+    count: async ({ where }: any) => runsFor(where).length,
+    aggregate: async ({ where }: any) => {
+      const times = runsFor(where).map((run) => run.createdAt.getTime());
+      return { _min: { createdAt: times.length ? new Date(Math.min(...times)) : null } };
+    },
   },
   workflow: {
     findUnique: async ({ select }: any) => pick(db.workflow, select),
     update: async ({ data }: any) => Object.assign(db.workflow, data),
   },
   executionPhase: {
+    count: async ({ where }: any) =>
+      runsFor(where.execution).reduce((total, run) => total + run.phases, 0),
     updateMany: async ({ data }: any) =>
       db.phases.forEach((phase) => Object.assign(phase, data)),
     update: async ({ where, data }: any) => {
@@ -454,10 +470,77 @@ async function specs002And004() {
   });
 }
 
+async function spec006() {
+  console.log("\nSpec 006: dashboard");
+  const { getPeriods } = await import("../actions/analytics/getPeriods");
+  const { getStatsCardValues } = await import("../actions/analytics/getStatsCardValues");
+  const { getWorkflowExecutionStats } = await import("../actions/analytics/getWorkflowExecutionStats");
+  const { signLocalToken } = await import("../lib/auth");
+  setTestToken(signLocalToken("owner-a"));
+  const december = { year: 2026, month: 11 };
+  const run = (createdAt: string, status = "COMPLETED", userId = "owner-a") => ({ userId, status, createdAt: new Date(createdAt), phases: 3 });
+  const dayOf = async (date: string) => (await getWorkflowExecutionStats(december)).find((d) => d.date === date);
+
+  await test("006/T01", "AC1", async () => {
+    db.runs = [];
+    const now = new Date();
+    const periods = await getPeriods();
+    return [
+      periods.length === 1 && periods[0].year === now.getUTCFullYear() && periods[0].month === now.getUTCMonth(),
+      `periods offered: ${JSON.stringify(periods)}`,
+    ];
+  });
+  db.runs = [
+    run("2026-12-21T08:00:00Z"),
+    run("2026-12-21T09:00:00Z"),
+    run("2026-12-21T10:00:00Z", "FAILED"),
+    run("2026-12-20T10:00:00Z", "RUNNING"),
+    run("2026-12-21T11:00:00Z", "COMPLETED", "owner-b"),
+  ];
+  await test("006/T02", "AC2", async () => {
+    const day = await dayOf("2026-12-21");
+    return [day?.success === 2 && day.failed === 1, JSON.stringify(day)];
+  });
+  await test("006/T03", "AC3", async () => {
+    const cards = await getStatsCardValues(december);
+    const success = (await getWorkflowExecutionStats(december)).reduce((n, d) => n + d.success, 0);
+    return [
+      cards.workflowExecutions === 4 && cards.phaseExecutions === 12 && success === 2,
+      `user A sees ${cards.workflowExecutions} runs and ${cards.phaseExecutions} phases, none of user B`,
+    ];
+  });
+  await test("006/T04", "AC2", async () => {
+    const day = await dayOf("2026-12-20");
+    return [day?.success === 0 && day.failed === 0, JSON.stringify(day)];
+  });
+  await test("006/T05", "AC4", async () => {
+    // First and last minutes of December in UTC, then one run in November and one in January.
+    db.runs = ["2026-12-01T00:30:00Z", "2026-12-31T12:00:00Z", "2026-12-31T23:59:59Z", "2026-11-30T23:59:59Z", "2027-01-01T00:00:00Z"].map((t) => run(t));
+    const old = env.TZ;
+    const wrong: string[] = [];
+    const zones = ["UTC", "Asia/Hebron", "America/Los_Angeles", "Pacific/Kiritimati"];
+    for (const zone of zones) {
+      env.TZ = zone;
+      if (zone !== "UTC" && new Date().getTimezoneOffset() === 0) wrong.push(`${zone}: clock did not change`);
+      const days = await getWorkflowExecutionStats(december);
+      const cards = await getStatsCardValues(december);
+      const last = days[days.length - 1];
+      const ok =
+        days.length === 31 && days[0].date === "2026-12-01" && days[0].success === 1 &&
+        last.date === "2026-12-31" && last.success === 2 && cards.workflowExecutions === 3;
+      if (!ok) wrong.push(`${zone}: ${days[0].date} to ${last.date}, chart ${days.reduce((n, d) => n + d.success, 0)}, card ${cards.workflowExecutions}`);
+    }
+    if (old === undefined) delete env.TZ;
+    else env.TZ = old;
+    return [wrong.length === 0, wrong.length ? wrong.join(" | ") : `same 31 days and 3 runs in ${zones.length} time zones`];
+  });
+}
+
 async function main() {
   await spec001();
   await spec003();
   await specs002And004();
+  await spec006();
   console.log(`\n${passed} passed, ${failed} failed, ${skipped} skipped`);
   process.exit(failed ? 1 : 0);
 }

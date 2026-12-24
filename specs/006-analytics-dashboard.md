@@ -27,13 +27,15 @@ An authenticated user views accurate monthly totals (`workflowExecutions`, `phas
 ## 5. Business rules
 - **R1:** All queries filter by `userId` from `requireAuth()`.
 - **R2:** If the user has no executions yet, `getPeriods()` returns the current `{ year, month }` only.
-- **R3:** Daily aggregation runs in JavaScript (`eachDayOfInterval` from `date-fns`) for database independence.
+- **R3:** Daily aggregation runs in JavaScript for database independence.
 - **R4:** Only `"COMPLETED"` increments `success` and `"FAILED"` increments `failed` (`"RUNNING"` is excluded from both).
+- **R5:** Months and days are counted in UTC, like the schedules in `specs/005-cron-scheduling-and-api.md`. The numbers do not depend on the server's time zone.
 
 ## 6. Acceptance criteria (Given / When / Then)
 - **AC1** (R2): Given a user with zero executions, when `getPeriods()` runs, then it returns a single entry for the current month.
 - **AC2** (R3, R4): Given 2 completed and 1 failed execution on `2026-12-21`, when `getWorkflowExecutionStats` runs, then that day's bucket equals `{ date: "2026-12-21", success: 2, failed: 1 }`.
 - **AC3** (R1): Given another user's executions exist in PostgreSQL, then they are never included in `getStatsCardValues` or `getWorkflowExecutionStats`.
+- **AC4** (R5): Given runs in the first and last minutes of a month in UTC, when the dashboard shows that month on a server in any time zone, then the chart has every day of the month and both the chart and the cards count all these runs.
 
 ## 7. Technical requirements & constraints
 - Uses Prisma `aggregate` + `count` + `findMany` scoped by `userId`.

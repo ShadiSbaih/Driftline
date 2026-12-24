@@ -13,10 +13,10 @@ export async function getPeriods(): Promise<Period[]> {
     where: { userId },
     _min: { createdAt: true },
   });
-  const startYear = firstExecution._min.createdAt?.getFullYear();
+  const startYear = firstExecution._min.createdAt?.getUTCFullYear();
   const now = new Date();
-  const currentYear = now.getFullYear();
-  const currentMonth = now.getMonth();
+  const currentYear = now.getUTCFullYear();
+  const currentMonth = now.getUTCMonth();
   if (!startYear) return [{ year: currentYear, month: currentMonth }];
   const periods: Period[] = [];
   for (let year = currentYear; year >= startYear; year--) {

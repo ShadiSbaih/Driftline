@@ -63,13 +63,13 @@ export default function HomePage({
     month:
       Number.isInteger(parsedMonth) && parsedMonth >= 0 && parsedMonth <= 11
         ? parsedMonth
-        : currentDate.getMonth(),
+        : currentDate.getUTCMonth(),
     year:
       Number.isInteger(parsedYear) &&
       parsedYear >= 2000 &&
-      parsedYear <= currentDate.getFullYear() + 1
+      parsedYear <= currentDate.getUTCFullYear() + 1
         ? parsedYear
-        : currentDate.getFullYear(),
+        : currentDate.getUTCFullYear(),
   };
 
   return (

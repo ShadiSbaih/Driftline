@@ -81,16 +81,16 @@ Second run: a new session, with the same questions and stricter reading. Again 6
 ## What I changed after testing
 
 - **A security bug, found by writing the tests.** `tests/tests-003.md`, T04 and T10 failed at first: the URL guard let in private addresses such as `http://[::ffff:127.0.0.1]/` and `http://0.0.0.0/`. We fixed those in `lib/workflow/urlGuard.ts`. The second review then found 5 more. We fixed them too, and 2 similar ones (T12).
-- **Two new real tests** for results that had weak proof. Now all 26 tests of `npm run test:specs` pass.
+- **Two new real tests** for results that had weak proof. Now all 31 tests of `npm run test:specs` pass.
 - **A bug that broke our own decision `ADR-002`:** the AI step could not run without a credential. The brain review found it, and it is fixed.
+- **Wrong numbers on the dashboard:** the last day of a month was lost when the server was not on UTC. `tests/tests-006.md`, T05 failed before the fix and passes now.
 - The demo no longer shows the trap request.
 - The fixes in the two tables of Test D.
 
 ## What is not proven
 
 - The one-paragraph BEFORE test has not run. The old brain is not the same thing as one paragraph.
-- Many tests of specs 002, 004, 005 and 006 are "Not run". The reasons are in `STATUS.md`.
-- One known bug is not fixed: `tests/tests-006.md` T05.
+- Many tests of specs 002, 004 and 005 are "Not run". The reasons are in `STATUS.md`.
 
 ## Checked by a person
 

@@ -1,12 +1,12 @@
 "use server";
 
-import { eachDayOfInterval } from "date-fns";
 import { prisma } from "@/lib/prisma";
 import { requireAuth } from "@/lib/auth";
 import type { ExecutionStats, Period } from "@/types/analytics";
 import { periodToDateRange } from "@/lib/analytics/period";
 
-// Per-day {success, failed} accumulator via eachDayOfInterval.
+// Per-day {success, failed} accumulator. Days are UTC days, not days of
+// the server's time zone (specs/006, R5).
 // Computed in JS (not SQL) on purpose — database independence,
 // as the narrator states on camera.
 export async function getWorkflowExecutionStats(
@@ -21,9 +21,12 @@ export async function getWorkflowExecutionStats(
     },
     select: { status: true, createdAt: true },
   });
-  const days = eachDayOfInterval({ start: startDate, end: endDate });
   const stats = new Map<string, ExecutionStats>();
-  for (const day of days) {
+  for (
+    const day = new Date(startDate);
+    day <= endDate;
+    day.setUTCDate(day.getUTCDate() + 1)
+  ) {
     const key = day.toISOString().split("T")[0];
     stats.set(key, { date: key, success: 0, failed: 0 });
   }
