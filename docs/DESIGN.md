@@ -1,6 +1,8 @@
 # Family — Style Reference
 > storybook spread on cream parchment
 
+> **In Driftline we use `Inter` at every size.** This file describes the style that inspired us, and that style has its own typeface called Family. Where the two differ, `.claude/rules/design-system.md` is right.
+
 **Theme:** light
 
 Source measurements are normalized; roles and recommendations are interpreted. Font summary lists are independent, not paired by position. HTML examples are reconstructions, not source components.
@@ -199,7 +201,7 @@ The signature border technique: 1px inset box-shadow in #f2f0ed creates an inter
 ## Do's and Don'ts
 
 ### Do
-- Use the custom Family typeface at 44-68px weight 500 for all display and hero headings; never substitute system fonts at this scale
+- Use Inter at 44-68px weight 500 for all display and hero headings
 - Use 10px radius as the default for cards and nav surfaces; use 32-9999px only for pill buttons and badges
 - Build card definition with a 1px inset border in #f2f0ed rather than a drop shadow — the page should feel pressed into paper, not floating
 - Let #ff3e00 carry the 'demo link' and accent text role; keep ember orange for inline links and feature callouts, never as a filled button
@@ -211,7 +213,6 @@ The signature border technique: 1px inset box-shadow in #f2f0ed creates an inter
 - Never use a drop shadow larger than rgba(0,0,0,0.04) — the design system rejects heavy elevation
 - Don't use blue (#0086fc) as a filled CTA background; blue is reserved for inline links and list emphasis text
 - Don't introduce gradients — the system is strictly flat with hairline inset borders
-- Don't use Inter at the display sizes — display and hero headings must use the Family typeface at weight 500
 - Don't separate surfaces with white-on-white; always shift toward #f2f0ed stone or toward #121212 black for clear contrast
 - Don't add decoration to pill buttons — dark pill (#121212) and sand pill (#f6f4ef) are the only two pill variants
 - Don't use warm reds (#ff2b3a) for anything beyond destructive/error states; the warm accent slot belongs to #ff3e00

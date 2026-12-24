@@ -12,12 +12,13 @@
 - Course project "Build a Brain": proof in `EVIDENCE.md`, demo in `docs/DEMO.md`.
 
 ## Next
-1. Dashboard: runs on the last day of a month are lost if the server is not on UTC (`tests/tests-006.md`, T05).
-2. Update `next@14.2.5`, which has a known security warning.
-3. Run the tests marked "Not run" on a throwaway database.
+1. AI step: the editor demands a credential, which breaks `ADR-002` (`tests/tests-004.md`, T07).
+2. Dashboard: runs on the last day of a month are lost if the server is not on UTC (`tests/tests-006.md`, T05).
+3. Update `next@14.2.5`, which has a known security warning.
 
 ## Blocked / waiting
 - Live AI quality test: waits for an AI key (`tests/tests-004.md`, T05 and T06).
+- Many tests marked "Not run": wait for a throwaway database.
 
 ## Open questions
 - The automatic checks on GitHub watch `main`, but our branch is `master`. Which name do we keep?

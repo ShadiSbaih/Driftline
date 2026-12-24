@@ -27,7 +27,7 @@
 
 | Metric | Value | Source |
 | --- | :---: | --- |
-| App Router Pages | **8** | `app/**/page.tsx` |
+| App Router Pages | **9** | `app/**/page.tsx` |
 | HTTP API Endpoints | **6** | `app/api/**/route.ts` |
 | Server Actions | **19** | `actions/{analytics,credentials,workflows}/*.ts` |
 | Workflow Tasks / Executors | **12 / 12** | `TaskRegistry` ↔ `ExecutorRegistry` |
@@ -35,7 +35,6 @@
 | Feature Specs & Test Sheets | **6 + 6** | `specs/001`–`006` |
 | Architecture Decision Records | **6** | `docs/decisions/ADR-001`–`006` |
 | Eval Cases (AI + Planner) | **14** | `evals/cases.json` |
-| Source Footprint | **~8,556 LOC** | `app` (75), `components` (36), `lib` (40), `actions` (19), `schema` (2), `types` (6), `evals` (1), `scripts` (2) |
 
 ---
 
@@ -327,7 +326,7 @@ Every task is split into a client-safe definition (`lib/workflow/task/*.tsx`) an
 | `WAIT_FOR_ELEMENT` | Wait For Element | — | `Web page*`, `Visibility*` (`visible`/`hidden`), `Selector*` | `Web page` | Waits for selector visibility state |
 | `PAGE_TO_HTML` | Get HTML from page | — | `Web page*` | `HTML`, `Web page` | Captures full serialized DOM HTML |
 | `EXTRACT_TEXT_FROM_ELEMENT` | Extract text from element | — | `HTML*`, `selector*` | `extracted text` | Cheerio CSS selector text extraction |
-| `EXTRACT_DATA_WITH_AI` | Extract data with AI | — | `Content*`, `Credentials*`, `Prompt*` | `extractedData` | OpenAI-compatible JSON mode (`AI_BASE_URL` / `AI_MODEL` — e.g. Groq `qwen/qwen3.8-27b`; falls back to mock if keyless) |
+| `EXTRACT_DATA_WITH_AI` | Extract data with AI | — | `Content*`, `Credentials*` (the editor still demands it: `tests/tests-004.md`, T07), `Prompt*` | `extractedData` | OpenAI-compatible JSON mode (`AI_BASE_URL` / `AI_MODEL` — e.g. Groq `qwen/qwen3.8-27b`; falls back to mock if keyless) |
 | `READ_PROPERTY_FROM_JSON` | Read property from JSON | — | `JSON*`, `propertyName*` | `propertyValue` | Parses JSON and reads named key |
 | `ADD_PROPERTY_TO_JSON` | Add property to JSON | — | `JSON*`, `propertyName*`, `propertyValue*` | `updatedJSON` | Appends/updates key and re-serializes |
 | `DELIVER_VIA_WEBHOOK` | Deliver via webhook | — | `Target URL*`, `Body` | — | Calls `assertPublicUrl`; POSTs `Body` or collected phase outputs |
@@ -418,7 +417,7 @@ Visit [http://localhost:3000](http://localhost:3000), register at `/sign-up`, an
 | --- | --- | --- |
 | Auth | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Local bcrypt + `httpOnly` JWT cookie (`LocalUser`) |
 | Browser | `BRIGHTDATA_WS_URL` / `BRIGHTDATA_PROXY_*` | Local headless Puppeteer Chromium (or drop in a Browserless.io `wss://` endpoint) |
-| AI Extraction | Node credential & `AI_API_KEY` | Deterministic mocked JSON response (no OpenAI key required) |
+| AI Extraction | Node credential, `AI_API_KEY` & `OPENAI_API_KEY` | Deterministic mocked JSON response (no OpenAI key required) |
 
 ---
 
@@ -522,4 +521,4 @@ specs/ · tests/         Feature specs (001–006) and one test sheet for each
 
 - **String status columns (`ADR-006`):** Status, trigger, and log-level columns are stored as `String` in PostgreSQL and typed in `types/*.ts` for portability ([`ADR-006`](docs/decisions/ADR-006-neon-postgres.md)).
 - **Restricted networks / proxies:** Use `npm install --ignore-scripts`, set `PRISMA_ENGINES_MIRROR` if needed, then run `npx prisma generate` and `npx puppeteer browsers install chrome`.
-- **Verification status:** `prisma generate`, `prisma db push`, `typecheck`, `lint`, `eval:code`, and live **Neon PostgreSQL + Clerk + Browserless.io** execution pass locally. Live AI extraction via **Groq (`qwen/qwen3.8-27b`)** / OpenRouter / Ollama requires user-supplied `AI_API_KEY` (no OpenAI key needed); `test:integration` requires local Chromium or a remote CDP endpoint. See [`STATUS.md`](STATUS.md).
+- **Verification status:** What was checked, when and how is written only in [`STATUS.md`](STATUS.md) and `tests/`. Live AI extraction via **Groq (`qwen/qwen3.8-27b`)** / OpenRouter / Ollama requires user-supplied `AI_API_KEY` (no OpenAI key needed); `test:integration` requires local Chromium or a remote CDP endpoint.

@@ -32,7 +32,7 @@ Task (cases.json)
   npm run eval:code
   ```
   Validates `evals/cases.json`, runs deterministic `flowToExecutionPlan` cases, runs keyless `ExtractDataWithAiExecutor` fallback validation, and checks every Code Grader assertion without calling OpenAI.
-- **Live mode (paid, requires `OPENAI_API_KEY` and human approval):**
+- **Live mode (paid, requires `AI_API_KEY` or `OPENAI_API_KEY`, and human approval):**
   ```bash
   npm run eval:ai -- --trials 3 --max-cost-usd 0.50
   ```

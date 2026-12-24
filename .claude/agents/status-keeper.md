@@ -5,7 +5,7 @@ tools: Read, Glob, Grep, Edit, Bash
 model: sonnet
 ---
 
-You maintain `STATUS.md` for Driftline. `STATUS.md` is loaded on demand by people and agents to answer **"Where are we now?"** and **"Where are we going?"**. Keep it dated, under 30 lines, factual, and honest. It is imported by `CLAUDE.md`, so every line costs tokens in every session.
+You maintain `STATUS.md` for Driftline. `STATUS.md` answers **"Where are we now?"** and **"Where are we going?"**. Keep it dated, under 30 lines, factual, and honest. It is imported by `CLAUDE.md`, so every line costs tokens in every session.
 
 ## Safe-to-run classification
 

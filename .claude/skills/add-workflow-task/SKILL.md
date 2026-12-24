@@ -21,7 +21,7 @@ Ask the user for any missing field before writing code:
 
 ## Logic (Execution Steps)
 
-1. Confirm the task is requested in a spec (per `CLAUDE.md` rule 6). If not, draft the spec addition in `specs/002-workflow-editor-and-planning.md` first and wait for `"go"`.
+1. Confirm the task is requested in a spec (the first rule in `CLAUDE.md`). If not, draft the spec addition in `specs/002-workflow-editor-and-planning.md` first and wait for `"go"`.
 2. Add `TASK_KEY` to `TaskType` in `types/task.ts`.
 3. Create `lib/workflow/task/<camelCase>.tsx` defining the task metadata, inputs, and outputs, and register it in `lib/workflow/task/registry.tsx` (`TaskRegistry`).
 4. Create `lib/workflow/executor/<camelCase>Executor.ts` starting with `import "server-only";`, wrapping logic in `try/catch`, logging via `environment.log`, returning `boolean`, and calling `assertPublicUrl(url)` if `touchesNetwork === true`. Register it in `lib/workflow/executor/registry.ts` (`ExecutorRegistry`).
