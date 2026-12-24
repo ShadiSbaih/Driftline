@@ -11,7 +11,7 @@ description: Audit a Driftline feature spec under specs/ against the 6 required 
 
 ## Logic (Execution Steps)
 
-1. Read `specPath` and its paired test sheet (`specs/tests-NNN.md`).
+1. Read `specPath` and its paired test sheet (`tests/tests-NNN.md`).
 2. Verify all 6 core components + key additions exist:
    - North Star (measurable numbers, not vague words like "fast" or "clean")
    - Users (role, device, language, auth/permissions)

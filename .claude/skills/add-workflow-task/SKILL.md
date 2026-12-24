@@ -25,7 +25,7 @@ Ask the user for any missing field before writing code:
 2. Add `TASK_KEY` to `TaskType` in `types/task.ts`.
 3. Create `lib/workflow/task/<camelCase>.tsx` defining the task metadata, inputs, and outputs, and register it in `lib/workflow/task/registry.tsx` (`TaskRegistry`).
 4. Create `lib/workflow/executor/<camelCase>Executor.ts` starting with `import "server-only";`, wrapping logic in `try/catch`, logging via `environment.log`, returning `boolean`, and calling `assertPublicUrl(url)` if `touchesNetwork === true`. Register it in `lib/workflow/executor/registry.ts` (`ExecutorRegistry`).
-5. Update `specs/002-workflow-editor-and-planning.md` and `specs/tests-002.md` with the new task count and test case.
+5. Update `specs/002-workflow-editor-and-planning.md` and `tests/tests-002.md` with the new task count and test case.
 6. Run `npm run typecheck`, `npm run lint`, and `npm run eval:code`.
 
 ## Output

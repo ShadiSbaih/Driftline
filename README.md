@@ -451,7 +451,7 @@ Visit [http://localhost:3000](http://localhost:3000), register at `/sign-up`, an
 - **SSRF Guard:** `assertPublicUrl` runs before outbound browser navigation (`Launch Browser`, `Navigate to URL`) and webhook POSTs (`Deliver via Webhook`), blocking loopback, RFC1918, link-local (`169.254.0.0/16`), `::1`, `fe80:`, and non-`http(s)` protocols unless `ALLOW_PRIVATE_URLS=true`.
 - **Constant-Time Trigger Auth:** Both `/api/workflows/cron` and `/api/workflows/execute` enforce `Authorization: Bearer <API_SECRET>` checked with `crypto.timingSafeEqual`.
 - **Cookie & Ownership Hygiene:** Local JWT cookies set `httpOnly`, `sameSite: "lax"`, and `secure` in production. Every Server Action scopes Prisma operations to `userId` from `requireAuth()`.
-- **Known Dependency Note:** `npm` reports a security advisory for `next@14.2.5`; upgrading to a patched Next.js release is tracked in [`docs/STATUS.md`](docs/STATUS.md).
+- **Known Dependency Note:** `npm` reports a security advisory for `next@14.2.5`; upgrading to a patched Next.js release is tracked in [`STATUS.md`](STATUS.md).
 
 ---
 
@@ -507,7 +507,7 @@ specs/                  Feature specs (001–006) and paired test sheets
 | [`CLAUDE.md`](CLAUDE.md) | Single entry index & working rules (pointers in [`AGENTS.md`](AGENTS.md) and [`GEMINI.md`](GEMINI.md)) |
 | [`docs/PRODUCT.md`](docs/PRODUCT.md) | Purpose, measurable North Star, users, and non-goals |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Layer responsibilities, schema, fallbacks, and trade-offs |
-| [`docs/STATUS.md`](docs/STATUS.md) | Live verification ledger and prioritized roadmap |
+| [`STATUS.md`](STATUS.md) | Live verification ledger and prioritized roadmap |
 | [`docs/decisions/README.md`](docs/decisions/README.md) | Architecture Decision Records (`ADR-001`–`ADR-005`) |
 | [`specs/README.md`](specs/README.md) | Feature specs (`001`–`006`) and test sheets |
 | [`evals/README.md`](evals/README.md) | Evaluation methodology, shadowing, and cost guardrails |
@@ -519,4 +519,4 @@ specs/                  Feature specs (001–006) and paired test sheets
 
 - **String status columns (`ADR-001`):** Status, trigger, and log-level columns are stored as `String` in PostgreSQL and typed in `types/*.ts` for portability ([`ADR-001`](docs/decisions/ADR-001-postgres-string-status.md)).
 - **Restricted networks / proxies:** Use `npm install --ignore-scripts`, set `PRISMA_ENGINES_MIRROR` if needed, then run `npx prisma generate` and `npx puppeteer browsers install chrome`.
-- **Verification status:** `prisma generate`, `prisma db push`, `typecheck`, `lint`, `eval:code`, and live **Neon PostgreSQL + Clerk + Browserless.io** execution pass locally. Live AI extraction via **Groq (`qwen/qwen3.8-27b`)** / OpenRouter / Ollama requires user-supplied `AI_API_KEY` (no OpenAI key needed); `test:integration` requires local Chromium or a remote CDP endpoint. See [`docs/STATUS.md`](docs/STATUS.md).
+- **Verification status:** `prisma generate`, `prisma db push`, `typecheck`, `lint`, `eval:code`, and live **Neon PostgreSQL + Clerk + Browserless.io** execution pass locally. Live AI extraction via **Groq (`qwen/qwen3.8-27b`)** / OpenRouter / Ollama requires user-supplied `AI_API_KEY` (no OpenAI key needed); `test:integration` requires local Chromium or a remote CDP endpoint. See [`STATUS.md`](STATUS.md).

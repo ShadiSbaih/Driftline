@@ -6,7 +6,7 @@ Do not duplicate rules in this file. Update `CLAUDE.md` or `.claude/rules/*.md` 
 
 Quick links:
 - Product & North Star: `docs/PRODUCT.md`
-- Current status & known gaps: `docs/STATUS.md`
+- Current status & known gaps: `STATUS.md`
 - Architecture & ADRs: `docs/ARCHITECTURE.md`, `docs/decisions/README.md`
 - Specs & test sheets: `specs/README.md`
 - Evaluation harness: `evals/README.md`

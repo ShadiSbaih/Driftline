@@ -10,10 +10,9 @@ export type Workflow = {
   name: string;
   description: string | null;
   userId: string;
-  // Plain string in the database: Prisma's SQLite connector does not
-  // support enums, so Workflow.status is a String column (values
-  // "DRAFT" | "PUBLISHED"). The WorkflowStatus enum below is kept for
-  // comparisons in UI code.
+  // Plain String column (values "DRAFT" | "PUBLISHED"), not a database
+  // enum: see docs/decisions/ADR-006-neon-postgres.md. The
+  // WorkflowStatus enum above is kept for comparisons in UI code.
   status: string;
   definition: string;
   executionPlan: string | null;

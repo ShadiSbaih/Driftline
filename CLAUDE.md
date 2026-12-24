@@ -13,13 +13,13 @@ Stack: Next.js 14.2.5 (App Router, TypeScript), Prisma 5.22 + PostgreSQL (Neon),
 | Question | Go to |
 | --- | --- |
 | Why does this project exist? / Main goal? | `docs/PRODUCT.md` |
-| Where are we now? (verified, gaps, risks) | `docs/STATUS.md` |
-| Where are we going? (next priorities) | `docs/STATUS.md` (section "Next") + `specs/README.md` |
+| Where are we now? (verified, gaps, risks) | `STATUS.md` |
+| Where are we going? (next priorities) | `STATUS.md` (section "Next") + `specs/README.md` |
 | How is it built & why? | `docs/ARCHITECTURE.md` + `docs/decisions/README.md` |
 
 ## Where the truth is
 
-- Feature specs live in `specs/` (`001`–`006`, one file per feature). Test sheets live in `specs/tests-*.md`.
+- Feature specs live in `specs/` (`001`–`006`, one file per feature). Test sheets live in `tests/tests-*.md`.
 - **Conflict rule:** If docs, specs, or notes disagree with code, **stop and report both files** — do not guess. Treat the actual code as the newer source of truth until a human approves updating the spec/doc.
 - Superseded history: `docs/archive/FRONTEND-NOTES.legacy.md` (read only for historical audit — never treat as truth). Conflict log: `docs/CONTEXT-AUDIT.md`.
 
@@ -67,6 +67,6 @@ Stack: Next.js 14.2.5 (App Router, TypeScript), Prisma 5.22 + PostgreSQL (Neon),
 
 ## Definition of Done & when you finish a step
 
-A task is done only when relevant checks pass (`typecheck`, `lint`, `eval:code`, and `test:integration` when the engine/DB changed) and `docs/STATUS.md` reflects any change in feature status or known gaps.
+A task is done only when relevant checks pass (`typecheck`, `lint`, `eval:code`, and `test:integration` when the engine/DB changed) and `STATUS.md` reflects any change in feature status or known gaps.
 After each step report: (1) what changed in 2–3 lines, (2) which acceptance criteria it covers, (3) which tests/evals to run.
 For release notes, follow `docs/RELEASE.md` or invoke `/release-notes`.

@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 // PostToolUse hook (Windows/macOS/Linux compatible via Node.js).
-// Reminds the agent to update docs/STATUS.md when specs, schema, or
+// Reminds the agent to update STATUS.md when specs, schema, or
 // core workflow engine files change. Never blocks — exit 0 always.
 
 const WATCH_PATTERNS = [
@@ -47,7 +47,7 @@ if (!rel || rel.startsWith("..")) process.exit(0);
 
 if (WATCH_PATTERNS.some((re) => re.test(rel))) {
   console.log(
-    `[status-reminder] You modified '${rel}'. Check whether docs/STATUS.md (or @status-keeper) and matching specs/tests-*.md need updating.`
+    `[status-reminder] You modified '${rel}'. Check whether STATUS.md (or @status-keeper) and matching tests/tests-*.md need updating.`
   );
 }
 

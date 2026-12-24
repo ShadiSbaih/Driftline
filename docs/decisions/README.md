@@ -10,7 +10,7 @@ ADRs record **decisions and WHY they were made** (the reason matters more than t
 | `ADR-002` | [Keyless Fallbacks for Auth, Browser, and AI](ADR-002-keyless-fallbacks.md) | Accepted |
 | `ADR-003` | [Sequential Execution & Redundant `lastRun*` Fields](ADR-003-sequential-execution.md) | Accepted |
 | `ADR-004` | [Remove Billing / Stripe for Personal Free Edition](ADR-004-no-billing-free-edition.md) | Accepted |
-| `ADR-005` | [SSRF Guard & API Auth Boundaries](ADR-005-ssrf-guard-and-auth-boundaries.md) | Accepted (gaps tracked) |
+| `ADR-005` | [SSRF Guard & API Auth Boundaries](ADR-005-ssrf-guard-and-auth-boundaries.md) | Accepted |
 
 ## ADR template
 

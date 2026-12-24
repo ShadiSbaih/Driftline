@@ -16,5 +16,5 @@ Gate each external integration behind environment checks with safe local fallbac
 Lowering setup friction lets the app boot, pass `npm run test:integration`, and demonstrate workflows with zero API keys while preserving the exact production code paths when keys are supplied.
 
 ## Consequences
-- Live-key paths (Clerk, BrightData, live OpenAI) cannot be verified in keyless CI and must stay explicitly labeled as "Not verified" in `docs/STATUS.md`.
+- Live-key paths (Clerk, BrightData, live OpenAI) cannot be verified in keyless CI and must stay explicitly labeled as "Not verified" in `STATUS.md`.
 - Auth parity bugs can diverge between Clerk and local JWT if middleware or server actions assume Clerk-only APIs; always use `requireAuth()` / `getCurrentUserId()`.

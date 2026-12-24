@@ -18,7 +18,7 @@ Development (local, ALLOW_PRIVATE_URLS=true optional for fixtures)
 - `npm run eval:code` exits `0` (all deterministic dimensions passing)
 - `npm run test:integration` passes against local fixture server
 - `npm run build` exits `0`
-- `docs/STATUS.md` updated (no unresolved contradictions)
+- `STATUS.md` updated (no unresolved contradictions)
 - `ALLOW_PRIVATE_URLS` is **unset / false** in production
 
 ## Standard release notes format
@@ -39,5 +39,5 @@ Development (local, ALLOW_PRIVATE_URLS=true optional for fixtures)
 - Live AI grader (`eval:ai`): [leaderboard summary or not run (no key)]
 
 ## Known gaps & unverified paths
-- [Copy factual items from docs/STATUS.md]
+- [Copy factual items from STATUS.md]
 ```

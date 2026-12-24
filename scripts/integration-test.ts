@@ -1,6 +1,8 @@
 // Integration test for the driftlinebackend (no third-party keys).
 // Run: npm run test:integration
-// Uses the local dev SQLite DB (DATABASE_URL from .env.local), a local
+// WARNING: deletes ALL rows in every table of the database that
+// DATABASE_URL (.env.local) points to. Use a throwaway database.
+// Uses that PostgreSQL database, a local
 // fixture HTTP site (ALLOW_PRIVATE_URLS=true), and local Puppeteer.
 // It exercises: local user creation, workflow CRUD
 // helpers, flowToExecutionPlan, executeWorkflow end-to-end

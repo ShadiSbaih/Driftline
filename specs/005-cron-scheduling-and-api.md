@@ -1,7 +1,7 @@
 # Spec 005 — Cron Scheduling & Trigger API
 
 - **Status:** Implemented (hardening complete)
-- **Source files:** `actions/workflows/{updateWorkflowCron,removeWorkflowCron}.ts`, `app/api/workflows/cron/route.ts`, `app/api/workflows/execute/route.ts`, `lib/helper/appUrl.ts`
+- **Source files:** `actions/workflows/{updateWorkflowCron,removeWorkflowSchedule}.ts`, `app/api/workflows/cron/route.ts`, `app/api/workflows/execute/route.ts`, `lib/helper/appUrl.ts`
 - **Related ADR:** `ADR-005`
 
 ## 1. North Star

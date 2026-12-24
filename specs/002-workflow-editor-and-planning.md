@@ -1,7 +1,7 @@
 # Spec 002 — Workflow Editor & Execution Planning
 
 - **Status:** Implemented
-- **Source files:** `types/task.ts`, `types/appNode.ts`, `schema/workflows.ts`, `lib/workflow/task/*`, `lib/workflow/createFlowNode.ts`, `lib/workflow/executionPlan.ts`, `actions/workflows/{create,update,delete,duplicate,getWorkflowsForUser,publish,unpublish}Workflow.ts`, `app/workflow/editor/[workflowId]/*`
+- **Source files:** `types/task.ts`, `types/appNode.ts`, `schema/workflows.ts`, `lib/workflow/task/*`, `lib/workflow/createFlowNode.ts`, `lib/workflow/executionPlan.ts`, `actions/workflows/{create,update,delete,duplicate,publish,unpublish}Workflow.ts`, `actions/workflows/getWorkflowsForUser.ts`, `app/workflow/editor/[workflowId]/*`
 - **Related ADR:** `ADR-001`, `ADR-003`, `ADR-004`
 
 ## 1. North Star

@@ -10,7 +10,7 @@ Invoke skills **explicitly by slash command**:
 | --- | --- | --- |
 | `/add-workflow-task` | `.claude/skills/add-workflow-task/SKILL.md` | Add a new workflow task across `types/task.ts`, `TaskRegistry`, `ExecutorRegistry`, and `specs/002`. |
 | `/spec-review` | `.claude/skills/spec-review/SKILL.md` | Audit a spec against the 6 required components, EARS clarity, and actual code parity. |
-| `/release-notes` | `.claude/skills/release-notes/SKILL.md` | Generate standardized release notes from `specs/`, `specs/tests-*.md`, and `docs/STATUS.md`. |
+| `/release-notes` | `.claude/skills/release-notes/SKILL.md` | Generate standardized release notes from `specs/`, `tests/tests-*.md`, and `STATUS.md`. |
 
 ## When NOT to use a skill
 
