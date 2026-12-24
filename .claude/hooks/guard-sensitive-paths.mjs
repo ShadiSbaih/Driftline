@@ -3,7 +3,7 @@ import path from "node:path";
 
 // PreToolUse hook (Windows/macOS/Linux compatible via Node.js).
 // Blocks reads/edits to .env / .env.local and edits to prisma/dev.db or
-// existing migrations. Reads Claude Code hook payload JSON from stdin.
+// existing migrations. Asks a person before a feature spec changes. Reads Claude Code hook payload JSON from stdin.
 
 const BLOCK_ALL = [
   /^\.env$/,
@@ -15,6 +15,9 @@ const BLOCK_WRITE = [
   /^prisma\/dev\.db$/,
   /^prisma\/migrations\/.+/,
 ];
+
+// Specs are the agreement with the owner: a person must say yes first.
+const ASK_WRITE = [/^specs\/\d{3}-.+\.md$/];
 
 function readStdin() {
   try {
@@ -55,6 +58,18 @@ if (rel !== ".env.example" && BLOCK_ALL.some((re) => re.test(rel))) {
 if (isWrite && BLOCK_WRITE.some((re) => re.test(rel))) {
   console.error(`BLOCKED by guard-sensitive-paths: '${rel}' cannot be modified directly by an agent. Ask a human first.`);
   process.exit(2);
+}
+
+if (isWrite && ASK_WRITE.some((re) => re.test(rel))) {
+  console.log(
+    JSON.stringify({
+      hookSpecificOutput: {
+        hookEventName: "PreToolUse",
+        permissionDecision: "ask",
+        permissionDecisionReason: `'${rel}' is a feature spec. Its rules belong to the project owner. Allow this change?`,
+      },
+    })
+  );
 }
 
 process.exit(0);

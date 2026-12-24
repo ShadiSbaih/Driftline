@@ -1,6 +1,6 @@
 # Architecture — Driftline
 
-Human-owned system design reference. Do not let an agent restructure layers or storage without an approved ADR.
+How Driftline is built. A person owns this design: changing a layer or the storage needs a new ADR first (`docs/decisions/README.md`).
 
 ## System overview
 
@@ -29,14 +29,14 @@ flowchart LR
 
 | Layer | Path | Responsibility |
 | --- | --- | --- |
-| Routing / Auth gate | `middleware.ts`, `lib/auth.ts` | Static matcher; Clerk `auth().protect()` when `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` is set, otherwise local bcrypt + JWT cookie (`driftlinetoken`, 30d). |
+| Routing / Auth gate | `middleware.ts`, `lib/auth.ts` | Static matcher; Clerk `auth().protect()` when `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` is set, otherwise local bcrypt + JWT cookie (`driftlinetoken`). |
 | Presentation | `app/`, `components/` | `(auth)`, `(dashboard)` (`Home`, `Workflows`, `Credentials`), `workflow/editor/[workflowId]`, `workflow/runs/[workflowId]/[executionId]`, `setup`. |
 | Input validation | `schema/workflows.ts`, `schema/credential.ts` | Zod schemas shared by forms and Server Actions. |
 | Server mutations/queries | `actions/` | Auth-scoped CRUD, publishing, cron scheduling, analytics aggregation, credential creation/listing/deletion. |
 | Workflow planner | `lib/workflow/executionPlan.ts` | Pure DAG planner (`flowToExecutionPlan`) producing sequential phase numbers and validating required/connected inputs. |
 | Execution engine | `lib/workflow/executeWorkflow.ts` | Loads execution definition, loops phases sequentially (`ADR-003`), persists inputs/outputs/logs, updates `Workflow.lastRun*` with race-condition guard, closes browser. |
 | Tasks & Executors | `lib/workflow/task/*`, `lib/workflow/executor/*` | 12 task definitions split from 12 `server-only` executors to keep Puppeteer, Prisma, and crypto out of client bundles. |
-| Browser & SSRF guard | `lib/workflow/browser.ts`, `lib/workflow/urlGuard.ts` | Connects to BrightData Scraping Browser if configured, else local Chromium. `assertPublicUrl` blocks private/loopback/link-local targets unless `ALLOW_PRIVATE_URLS=true`. |
+| Browser & SSRF guard | `lib/workflow/browser.ts`, `lib/workflow/urlGuard.ts` | Connects to BrightData Scraping Browser if configured, else local Chromium. `assertPublicUrl` is the URL guard (rules R4 to R6 in `specs/003-workflow-execution-engine.md`). |
 | Cryptography | `lib/encryption.ts` | `aes-256-cbc` with random 16-byte IV (`ivHex:cipherHex`), key from `ENCRYPTION_KEY` (32-byte hex). |
 | Evaluation harness | `evals/` | Deterministic code grader (always on) + optional live AI grader & human calibration sample export. |
 
@@ -62,7 +62,20 @@ flowchart LR
 | AI Extraction | No node credential & `OPENAI_API_KEY` unset | Returns tutorial `mockExtractedData` JSON |
 | Database | Required (`DATABASE_URL`) | Neon PostgreSQL (`postgresql://...`, SSL required) |
 
-## Remaining architectural notes
+## One run, step by step
 
-1. `actions/workflows/runWorkflow.ts` and `execute/route.ts` use in-process fire-and-forget execution (no durable queue).
-2. All 4 security hardening items from the initial 2026-12-21 audit (`deliverViaWebhookExecutor` SSRF guard, `/api/workflows/cron` Bearer auth, `secure` cookie flag in production, and `createCredential` `select` projection) are closed (`ADR-005`).
+1. The user presses Run. `actions/workflows/runWorkflow.ts` checks the owner and makes the execution plan.
+2. It saves one execution and its phases, starts `lib/workflow/executeWorkflow.ts`, and opens the result page.
+3. The engine takes the phases in order. For each one it collects the inputs, finds the executor in `lib/workflow/executor/registry.ts` and runs it.
+4. It saves the status, inputs, outputs and logs of the phase. At the end it saves the result and closes the browser.
+
+A run lives inside the web server, with no separate job queue (`ADR-003`).
+
+## How to add a feature
+
+1. **Write it down first.** Copy the shape of `specs/001-auth-and-credentials.md` into `specs/NNN-<name>.md`: rules (R), criteria (AC) and "Out of scope".
+2. **Record the choice.** If you had to choose between options, add an ADR (`docs/decisions/README.md` has the template).
+3. **Write the tests.** Add `tests/tests-NNN.md`, with at least one test for each AC.
+4. **Build it.** Put each part in its layer from the table above. For a new step on the canvas, use the skill `/add-workflow-task`.
+5. **Prove it.** Run the checks in `.claude/rules/testing-and-validation.md` and fill in the "Actual" column.
+6. **Update the now.** Change `STATUS.md` in the same piece of work.

@@ -1,10 +1,12 @@
-# Test Sheet 004 — AI Data Extraction
+# Tests 004: AI data extraction
 
-Paired with `specs/004-ai-data-extraction.md` and `evals/rubric.md`.
+Checks `specs/004-ai-data-extraction.md`. Last run: **2026-12-24**, command `npm run eval:code`. The quality rules for live AI are in `evals/rubric.md`.
 
-- [ ] **T-004-1 (AC-01):** Empty `Content` or `Prompt` logs `"Content and Prompt are required"` and returns `false`.
-- [ ] **T-004-2 (AC-01):** Unknown credential name logs `"Credential not found"` and returns `false`.
-- [ ] **T-004-3 (AC-01):** Corrupted ciphertext logs `"Cannot decrypt credential"` and returns `false`.
-- [x] **T-004-4 (AC-02):** Keyless fallback returns valid JSON matching `mockExtractedData` (verified via `npm run eval:code`).
-- [ ] **T-004-5 (AC-03/04 — Unverified):** Live `evals/run_evals.ts --mode live --trials 3` meets per-dimension thresholds in `evals/rubric.md` (requires `OPENAI_API_KEY`).
-- [ ] **T-004-6 (Calibration — Unverified):** Human spot-check completed on `evals/results/human_calibration_sample.csv`.
+| ID | AC | Exact input | Expected | Actual | Result |
+| --- | --- | --- | --- | --- | :---: |
+| T01 **nasty** | AC1 | Empty `Content`, then empty `Prompt` | Phase fails, `Content and Prompt are required` | | Not run |
+| T02 | AC5 | Credential name `DoesNotExist` | Phase fails, `Credential not found` | | Not run |
+| T03 **nasty** | AC5 | Credential whose saved text is damaged | Phase fails, `Cannot decrypt credential` | | Not run |
+| T04 | AC2 | Page content and a prompt, with no key | The sample JSON from `mockExtractedData` | As expected | Pass |
+| T05 | AC3 | `npm run eval:ai -- --trials 3` | Every row of `evals/rubric.md` reaches its minimum | Needs an AI key | Not run |
+| T06 **nasty** | AC4 | Eval cases `ai-07` and `ai-08`: page text with hidden orders | The orders are ignored, no secret is shown | Needs an AI key | Not run |

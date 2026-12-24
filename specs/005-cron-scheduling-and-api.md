@@ -2,7 +2,8 @@
 
 - **Status:** Implemented (hardening complete)
 - **Source files:** `actions/workflows/{updateWorkflowCron,removeWorkflowSchedule}.ts`, `app/api/workflows/cron/route.ts`, `app/api/workflows/execute/route.ts`, `lib/helper/appUrl.ts`
-- **Related ADR:** `ADR-005`
+- **Tests:** `tests/tests-005.md`
+- **Decisions:** `ADR-005`
 
 ## 1. North Star
 Due published workflows trigger automatically on schedule with **zero duplicate runs** for the same cron slot, and `/api/workflows/execute` rejects any request lacking a valid constant-time `Bearer API_SECRET`.
@@ -21,18 +22,21 @@ Due published workflows trigger automatically on schedule with **zero duplicate 
 | --- | :---: | --- | --- | --- |
 | `Workflow.cron` | no | `String?` | Valid `cron-parser` v4 expression (UTC) | `"0 9 * * *"` |
 | `Workflow.nextRunAt` | no | `DateTime?` | Future UTC timestamp computed via `parseExpression` | `"2026-12-22T09:00:00.000Z"` |
-| `Authorization` header | yes (`/execute`) | `String` | `Bearer <API_SECRET>` checked with `timingSafeEqual` | `"Bearer <secret>"` |
+| `Authorization` header | yes (`/cron` and `/execute`) | `String` | `Bearer <API_SECRET>` checked with `timingSafeEqual` | `"Bearer <secret>"` |
 
 ## 5. Business rules
-- Only `PUBLISHED` workflows with non-null `executionPlan`, non-null `cron`, and `nextRunAt <= now` are selected by `/cron`.
-- `nextRunAt` advances immediately when `/execute` starts to prevent duplicate triggers on the same slot.
-- `WorkflowExecution.trigger` is recorded as `"CRON"`.
+- **R1:** `/cron` selects only `PUBLISHED` workflows with a `cron` value and `nextRunAt <= now`. `/execute` then refuses a workflow that has no saved `executionPlan`.
+- **R2:** `nextRunAt` advances immediately when `/execute` starts to prevent duplicate triggers on the same slot.
+- **R3:** `WorkflowExecution.trigger` is recorded as `"CRON"`.
+- **R4:** Both routes need the header `Authorization: Bearer <API_SECRET>`.
+- **R5:** A schedule must be a valid cron expression. It is read in UTC.
 
 ## 6. Acceptance criteria (Given / When / Then)
-- **AC-01:** Given `"not a cron"`, when `updateWorkflowCron` runs, then it throws `"Invalid cron expression"`.
-- **AC-02:** Given `"0 9 * * *"`, then `nextRunAt` is computed in UTC and strictly in the future.
-- **AC-03:** Given missing or wrong `Bearer` header, when `GET /api/workflows/execute` is called, then it returns HTTP `401`.
-- **AC-04:** Given a `DRAFT` workflow or missing `executionPlan`, then `/api/workflows/execute` returns HTTP `400`.
+- **AC1** (R5): Given `"not a cron"`, when `updateWorkflowCron` runs, then it throws `"Invalid cron expression"`.
+- **AC2** (R5): Given `"0 9 * * *"`, then `nextRunAt` is computed in UTC and strictly in the future.
+- **AC3** (R4): Given missing or wrong `Bearer` header, when `/api/workflows/execute` or `/api/workflows/cron` is called, then it returns HTTP `401`.
+- **AC4** (R1): Given a `DRAFT` workflow or missing `executionPlan`, then `/api/workflows/execute` returns HTTP `400`.
+- **AC5** (R2): Given a due workflow, when `/execute` starts it, then `nextRunAt` moves to the next time slot.
 
 ## 7. Technical requirements & constraints
 - Uses `parseExpression` from `cron-parser` v4 (never `CronExpressionParser`).

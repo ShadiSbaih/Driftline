@@ -10,7 +10,9 @@ import net from "node:net";
 
 const PRIVATE_RANGES: Array<[number, number]> = [
   // 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8,
-  // 169.254.0.0/16 (link-local, incl. cloud metadata), ::1, fe80::/10
+  // 169.254.0.0/16 (link-local, incl. cloud metadata), ::1, fe80::/10,
+  // 0.0.0.0/8 ("this host": opens localhost on many systems)
+  [0x00000000, 0x00ffffff],
   [0x0a000000, 0x0affffff],
   [0xac100000, 0xac1fffff],
   [0xc0a80000, 0xc0a8ffff],
@@ -25,9 +27,21 @@ function ipv4ToInt(ip: string): number | null {
   return ((parts[0] << 24) | (parts[1] << 16) | (parts[2] << 8) | parts[3]) >>> 0;
 }
 
+// An IPv4 address can be written inside IPv6: ::ffff:127.0.0.1, or
+// ::ffff:7f00:1 after URL parsing. Returns the plain IPv4 form.
+function unwrapMappedIpv4(ip: string): string {
+  const dotted = ip.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/i);
+  if (dotted) return dotted[1];
+  const hex = ip.match(/^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/i);
+  if (!hex) return ip;
+  const high = parseInt(hex[1], 16);
+  const low = parseInt(hex[2], 16);
+  return [high >> 8, high & 0xff, low >> 8, low & 0xff].join(".");
+}
+
 function isPrivateIp(ip: string): boolean {
   if (ip === "::1" || ip.toLowerCase().startsWith("fe80:")) return true;
-  const n = ipv4ToInt(ip);
+  const n = ipv4ToInt(unwrapMappedIpv4(ip));
   if (n === null) return false;
   return PRIVATE_RANGES.some(([lo, hi]) => n >= lo && n <= hi);
 }
@@ -43,7 +57,8 @@ export async function assertPublicUrl(rawUrl: string): Promise<void> {
   if (url.protocol !== "http:" && url.protocol !== "https:") {
     throw new Error(`Only http(s) URLs are allowed: ${rawUrl}`);
   }
-  const host = url.hostname;
+  // The URL parser keeps the brackets of IPv6 addresses: "[::1]".
+  const host = url.hostname.replace(/^\[|\]$/g, "");
   if (host === "localhost" || host.endsWith(".localhost")) {
     throw new Error(`Private URL blocked: ${rawUrl}`);
   }

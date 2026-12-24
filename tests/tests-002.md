@@ -1,10 +1,12 @@
-# Test Sheet 002 — Workflow Editor & Execution Planning
+# Tests 002: Workflow editor and plan
 
-Paired with `specs/002-workflow-editor-and-planning.md`.
+Checks `specs/002-workflow-editor-and-planning.md`. Last run: **2026-12-24**, commands `npm run eval:code` and `npm run typecheck`.
 
-- [x] **T-002-1 (AC-01):** `flowToExecutionPlan` returns `NO_ENTRY_POINT` when no `LAUNCH_BROWSER` node exists (verified via `npm run eval:code`).
-- [x] **T-002-2 (AC-02):** `flowToExecutionPlan` returns `INVALID_INPUTS` when required input is empty and unconnected (verified via `npm run eval:code`).
-- [x] **T-002-3 (AC-03):** `Launch → PageToHtml → ExtractText` yields 3 phases in order (verified via `npm run eval:code`).
-- [ ] **T-002-4 (Parity):** All 12 `TaskType` entries exist in both `TaskRegistry` and `ExecutorRegistry`.
-- [ ] **T-002-5 (AC-04):** Publish stores `status="PUBLISHED"` + `executionPlan`; unpublish resets to `"DRAFT"` and `executionPlan=null`.
-- [ ] **T-002-6 (UI smoke):** Editor page `/workflow/editor/[workflowId]` loads saved nodes/edges and saves updates.
+| ID | AC | Exact input | Expected | Actual | Result |
+| --- | --- | --- | --- | --- | :---: |
+| T01 **nasty** | AC1 | Eval case `plan-02-missing-entry-point`: only a `PAGE_TO_HTML` node | Error `NO_ENTRY_POINT` | As expected | Pass |
+| T02 **nasty** | AC2 | Eval case `plan-03-missing-required-input`: `LAUNCH_BROWSER` with no address | Error `INVALID_INPUTS` | As expected | Pass |
+| T03 | AC3 | Eval case `plan-01-valid-linear`: launch, HTML, text | 3 phases in the order 1, 2, 3 | As expected | Pass |
+| T04 | AC3 | Remove one task from a registry, then run `npm run typecheck` | TypeScript reports an error, because both registry types need all 12 tasks | The types demand it, but the removal itself was not tried | Not run |
+| T05 | AC5 | Publish a valid draft, publish a broken draft, then unpublish | `PUBLISHED` with a plan, `Workflow is not valid`, `DRAFT` with no plan | Needs a real database | Not run |
+| T06 | AC4 | User B opens, updates and copies a workflow of user A | Refused every time | Needs a real database | Not run |

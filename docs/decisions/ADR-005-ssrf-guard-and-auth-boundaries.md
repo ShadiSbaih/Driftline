@@ -1,24 +1,33 @@
-# ADR-005 — SSRF Guard & API Auth Boundaries
+# ADR-005: Block private addresses and protect secrets by default
 
-- **Status:** Accepted (hardening completed 2026-12-21)
-- **Date:** 2026-12-21
+- **Date:** 2026-12-21 (guard made stronger on 2026-12-24)
+- **Status:** Accepted
+- **Decided by:** Shadi (project owner)
 
 ## Context
 
-Driftline accepts arbitrary URLs from users for browser navigation and webhooks, stores third-party API credentials, and exposes HTTP endpoints (`/api/workflows/cron`, `/api/workflows/execute`) plus local JWT auth cookies.
+A user can type any address into a workflow, and our server opens it. The app also stores other people's API keys, and two routes can start workflows from outside.
 
 ## Decision
 
-1. Enforce `assertPublicUrl(url)` (`lib/workflow/urlGuard.ts`) blocking loopback, RFC1918, link-local (`169.254.0.0/16`), `::1`, `fe80:`, and non-`http(s)` protocols unless `ALLOW_PRIVATE_URLS=true` (dev/tests only) across `launchBrowserExecutor.ts`, `navigateToUrlExecutor.ts`, and `deliverViaWebhookExecutor.ts`.
-2. Store credentials encrypted with `aes-256-cbc` (`ENCRYPTION_KEY` 32-byte hex, server-only) and omit `value` in both `getCredentials.ts` and `createCredential.ts`.
-3. Protect both `/api/workflows/execute` and `/api/workflows/cron` with `Bearer API_SECRET` compared via `crypto.timingSafeEqual`.
-4. Set `secure: process.env.NODE_ENV === "production"` on `driftlinetoken` in `/api/auth/register` and `/api/auth/login`.
+1. The URL guard (`lib/workflow/urlGuard.ts`) checks every address before the browser or a webhook opens it. The exact rules are R4, R5 and R6 in `specs/003-workflow-execution-engine.md`.
+2. Credentials are encrypted and never sent back. The exact rules are R6 and R7 in `specs/001-auth-and-credentials.md`.
+3. The two trigger routes need a secret, compared in constant time. The exact rule is R4 in `specs/005-cron-scheduling-and-api.md`.
+4. The session cookie follows R4 in `specs/001-auth-and-credentials.md`.
 
-## Reasoning (WHY)
+## Why
 
-Even in a personal tool, SSRF against cloud metadata or localhost services, credential leaks, unauthenticated cron triggers, and timing attacks carry severe cost-of-error risk.
+One bad address could let a workflow read private pages inside the network, or the secret keys of a cloud server. One leaked API key can cost real money. The damage is large and the checks are small, so they are on from the start.
+
+## Options we rejected
+
+| Option | Why we rejected it |
+| --- | --- |
+| Trust the user and check nothing | People copy workflows and addresses without reading them. One mistake is enough. |
 
 ## Consequences
 
-- External cron schedulers calling `/api/workflows/cron` must send `Authorization: Bearer <API_SECRET>`.
-- Local fixture webhooks on `127.0.0.1` require `ALLOW_PRIVATE_URLS=true` (dev/test only).
+- An outside scheduler must send `Authorization: Bearer <API_SECRET>`.
+- Local test pages need `ALLOW_PRIVATE_URLS=true`, only on a developer's computer.
+- **Known limit:** the guard checks the first address only. If a public page redirects to a private one, the guard does not check again.
+- **Lesson of 2026-12-24:** the guard missed private addresses in unusual spellings, such as `[::ffff:127.0.0.1]`. Test T04 in `tests/tests-003.md` found it, and now protects the fix.

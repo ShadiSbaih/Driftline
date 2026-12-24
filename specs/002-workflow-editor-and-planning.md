@@ -2,7 +2,8 @@
 
 - **Status:** Implemented
 - **Source files:** `types/task.ts`, `types/appNode.ts`, `schema/workflows.ts`, `lib/workflow/task/*`, `lib/workflow/createFlowNode.ts`, `lib/workflow/executionPlan.ts`, `actions/workflows/{create,update,delete,duplicate,publish,unpublish}Workflow.ts`, `actions/workflows/getWorkflowsForUser.ts`, `app/workflow/editor/[workflowId]/*`
-- **Related ADR:** `ADR-006`, `ADR-003`, `ADR-004`
+- **Tests:** `tests/tests-002.md`
+- **Decisions:** `ADR-006`, `ADR-003`, `ADR-004`
 
 ## 1. North Star
 A user can drag any of the **12 registered tasks** onto the React Flow canvas, connect handles, validate the graph with **0 false positives** for valid DAGs, and publish an immutable `executionPlan` snapshot.
@@ -25,16 +26,18 @@ A user can drag any of the **12 registered tasks** onto the React Flow canvas, c
 | `Workflow.executionPlan` | no | `String?` (JSON) | `Array<{ phase: number, nodes: string[] }>` | `'[{"phase":1,"nodes":["node-launch"]}]'` |
 
 ## 5. Business rules
-- Every valid workflow must contain an entry-point task (`LAUNCH_BROWSER`).
-- A node can be planned only after all incoming source nodes are planned.
-- Required inputs must either have a user-entered value or an incoming edge matching `targetHandle`.
-- Publishing requires a valid plan (`flowToExecutionPlan` returns no error); unpublishing resets `executionPlan` to `null`.
+- **R1:** Every valid workflow must contain an entry-point task (`LAUNCH_BROWSER`).
+- **R2:** A node can be planned only after all incoming source nodes are planned.
+- **R3:** Required inputs must either have a user-entered value or an incoming edge matching `targetHandle`.
+- **R4:** Publishing requires a valid plan (`flowToExecutionPlan` returns no error); unpublishing resets `executionPlan` to `null`.
+- **R5:** A user can read and change only their own workflows.
 
 ## 6. Acceptance criteria (Given / When / Then)
-- **AC-01:** Given `nodes` has no `LAUNCH_BROWSER` entry point, when `flowToExecutionPlan(nodes, edges)` runs, then it returns `{ error: { type: "NO_ENTRY_POINT" } }`.
-- **AC-02:** Given a required input is empty and unconnected, when `flowToExecutionPlan` runs, then it returns `{ error: { type: "INVALID_INPUTS", invalidElements: [...] } }`.
-- **AC-03:** Given `Launch → PageToHtml → ExtractText`, when `flowToExecutionPlan` runs, then it returns 3 phases numbered `1, 2, 3` in topological order.
-- **AC-04 (EARS):** When a workflow is duplicated or updated, the system shall scope the Prisma query by `userId`.
+- **AC1** (R1): Given `nodes` has no `LAUNCH_BROWSER` entry point, when `flowToExecutionPlan(nodes, edges)` runs, then it returns `{ error: { type: "NO_ENTRY_POINT" } }`.
+- **AC2** (R3): Given a required input is empty and unconnected, when `flowToExecutionPlan` runs, then it returns `{ error: { type: "INVALID_INPUTS", invalidElements: [...] } }`.
+- **AC3** (R2): Given `Launch → PageToHtml → ExtractText`, when `flowToExecutionPlan` runs, then it returns 3 phases numbered `1, 2, 3` in topological order.
+- **AC4** (R5): When a workflow is duplicated or updated, the system shall scope the Prisma query by `userId`.
+- **AC5** (R4): Given a draft whose plan is not valid, when `publishWorkflow` runs, then it throws `"Workflow is not valid"` and the workflow stays a draft. Given a valid draft, then it is saved as `"PUBLISHED"` with its plan.
 
 ## 7. Technical requirements & constraints
 - Every `TaskType` must appear in both `TaskRegistry` and `ExecutorRegistry`.

@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.test.json",
+  "compilerOptions": {
+    "baseUrl": "..",
+    "paths": {
+      "@/*": ["./*"],
+      "server-only": ["./scripts/stubs/server-only.ts"],
+      "next/headers": ["./scripts/stubs/next-headers.ts"],
+      "next/cache": ["./scripts/stubs/next-cache.ts"]
+    }
+  }
+}

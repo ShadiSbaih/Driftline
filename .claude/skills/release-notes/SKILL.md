@@ -15,8 +15,8 @@ Guidance lives in `docs/RELEASE.md`; this skill is the repeatable generator.
 ## Logic (Execution Steps)
 
 1. Read `docs/RELEASE.md` to confirm the exact output template.
-2. Read every `specs/0*.md` file and note which Acceptance Criteria are marked `PASS` vs `PENDING` vs `GAP`.
-3. Read every `tests/tests-0*.md` file and count `passed / total` (never invent counts — report `not run` when unexecuted).
+2. Read every `specs/0*.md` file and note its status and acceptance criteria (AC).
+3. Read every `tests/tests-0*.md` file and count the "Result" column: Pass, Fail, Manual, Not run (never invent counts).
 4. Read `STATUS.md` for known gaps and unverified paths (e.g., live Clerk/BrightData/OpenAI).
 5. Format the release notes using the template in `docs/RELEASE.md`.
 
@@ -36,5 +36,5 @@ Markdown document matching:
 - Every unverified live-key path explicitly disclosed.
 
 ### Technical Validator
-- Counts match actual `tests/tests-*.md` checkbox tallies.
+- Counts match actual `tests/tests-*.md` "Result" columns.
 - Every mentioned file path exists in the repo.

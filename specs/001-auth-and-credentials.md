@@ -1,56 +1,83 @@
-# Spec 001 — Auth & Encrypted Credentials
+# Spec 001: Sign-in and saved credentials
 
-- **Status:** Implemented (hardening complete)
-- **Source files:** `middleware.ts`, `lib/auth.ts`, `lib/encryption.ts`, `app/api/auth/{register,login,logout,me}/route.ts`, `actions/credentials/*.ts`, `schema/credential.ts`
-- **Related ADR:** `ADR-002`, `ADR-005`
+- **Status:** Implemented
+- **Tests:** `tests/tests-001.md`
+- **Decisions:** `ADR-002`, `ADR-005`
+- **Code:** `middleware.ts`, `lib/auth.ts`, `lib/encryption.ts`, `schema/credential.ts`, `actions/credentials/`, `app/api/auth/`
 
 ## 1. North Star
 
-A user can register/sign in with zero external keys (or via Clerk when configured) in under 30 seconds, and store encrypted API credentials where **0% of credential values** are persisted in plaintext in PostgreSQL (Neon) or exposed by `getCredentials()`.
+A new user can create an account and sign in **in under 30 seconds with no outside account**, and **no saved secret is ever stored or shown as plain text**.
 
 ## 2. Users
 
-- **Local user / owner** on desktop browser, English UI, identified by `userId` (`cuid` string in local mode or Clerk ID in Clerk mode).
+The workflow owner, on a desktop browser with English screens. Each user has a `userId`.
 
 ## 3. User stories
 
-1. As a new user (no Clerk keys), I register with name, email, and password (≥ 6 chars) and receive an `httpOnly` JWT session cookie valid for 30 days.
-2. As a returning user, I sign in, verify my session (`/api/auth/me`), and sign out (`/api/auth/logout`).
-3. As an authenticated user, I create, list (metadata only), and delete named encrypted credentials scoped to my `userId`.
+1. As a new user, I create an account with my name, email and password, so that I can start at once.
+2. As a returning user, I sign in and sign out.
+3. As a signed-in user, I save an API key under a name, so that my workflows can use it and nobody can read it.
+4. As a signed-in user, I see the names of my credentials and delete the ones I do not need.
 
 ## 4. Data fields
 
-| Model / Field | Required | Type | Rules | Example |
-| --- | :---: | --- | --- | --- |
-| `LocalUser.name` | yes | `String` | `min(1)` | `"Nadia Test"` |
-| `LocalUser.email` | yes | `String` | unique, valid email | `"nadia@example.test"` |
-| `LocalUser.passwordHash` | yes | `String` | bcrypt cost 10 | `"$2a$10$..."` |
-| `Credential.userId` | yes | `String` | composite unique with `name` | `"cm123..."` |
-| `Credential.name` | yes | `String` | `min(1).max(30)` | `"OpenAI"` |
-| `Credential.value` | yes | `String` | `min(1).max(500)` before encryption; stored as `ivHex:cipherHex` | `"a1b2...:9f8e..."` |
+| Field | Required | Example |
+| --- | :---: | --- |
+| `LocalUser.name` | yes | `Nadia Test` |
+| `LocalUser.email` | yes | `nadia@example.test` |
+| `LocalUser.passwordHash` | yes | a bcrypt hash |
+| `Credential.name` | yes | `OpenAI` |
+| `Credential.value` | yes | encrypted text, never the secret itself |
 
 ## 5. Business rules
 
-- Duplicate email registration is rejected (`400`).
-- Duplicate `(userId, name)` credential creation is rejected by PostgreSQL uniqueness.
-- Only the owning `userId` can list or delete their credentials.
-- Stored credentials never expire automatically and are never shown in plaintext after saving.
+- **R1:** Sign-up needs a name, a valid email and a password of at least 6 characters.
+- **R2:** One email can have only one account.
+- **R3:** A password is saved only as a bcrypt hash.
+- **R4:** A session is an `httpOnly` cookie that lasts 30 days. In production it travels only over HTTPS.
+- **R5:** A credential name has 1 to 30 characters. A credential value has 1 to 500 characters.
+- **R6:** A credential value is encrypted before it is saved. With no valid `ENCRYPTION_KEY`, nothing is saved.
+- **R7:** After saving, the value is never returned to the browser, not even in encrypted form.
+- **R8:** A user can list and delete only their own credentials.
+- **R9:** One user cannot have two credentials with the same name.
+- **R10:** A failed sign-in never says which part was wrong, the email or the password.
 
-## 6. Acceptance criteria (Given / When / Then)
+## 6. Exact messages
 
-- **AC-01:** Given `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` is unset, when a user submits valid credentials to `POST /api/auth/register`, then `LocalUser` is stored with a bcrypt hash and `driftlinetoken` cookie is set (`httpOnly`, `sameSite=lax`, 30d).
-- **AC-02:** When `createCredential` runs with a valid `ENCRYPTION_KEY`, then `Credential.value` stored in PostgreSQL differs from plaintext and decrypts back identically via `symmetricDecrypt`.
-- **AC-03:** When `getCredentials()` runs, then it returns `{ id, name, createdAt }` only (no `value` field).
-- **AC-04 (EARS):** If `ENCRYPTION_KEY` is missing or not 64 hex chars (32 bytes), then the system shall throw an explicit configuration error instead of storing plaintext.
+| When | Message | HTTP status |
+| --- | --- | :---: |
+| A field is missing or not valid | `Invalid form data` | 400 on sign-up and sign-in |
+| The email already has an account | `An account with this email already exists` | 400 |
+| Wrong email or wrong password | `Invalid email or password` | 401 |
+| No session, or a false one | `Unauthenticated` | |
+| No encryption key | `ENCRYPTION_KEY is not set. Generate one with: openssl rand -hex 32` | |
+| Encryption key has the wrong size or letters | `ENCRYPTION_KEY must be 32 bytes (64 hex characters)` | |
 
-## 7. Technical requirements & constraints
+## 7. Acceptance criteria
 
-- `aes-256-cbc` with random 16-byte IV per encryption call (`lib/encryption.ts`).
-- `middleware.ts` matcher must stay a static literal array.
-- **Hardening applied (2026-12-21):**
-  - `app/api/auth/register/route.ts` and `login/route.ts` set `secure: process.env.NODE_ENV === "production"` on `driftlinetoken`.
-  - `actions/credentials/createCredential.ts` projects `{ id, name, createdAt }` only (matches `getCredentials.ts`).
+| ID | Rule | Given / when / then |
+| --- | --- | --- |
+| **AC1** | R1, R3, R4 | Given no Clerk key is set, when a user signs up with valid data, then the account is saved with a bcrypt hash and the session cookie from R4 is set. |
+| **AC2** | R6 | Given a valid `ENCRYPTION_KEY`, when a user saves a credential, then the saved text is not the secret, and decrypting it gives the same secret. |
+| **AC3** | R7 | Given a user has a credential, when the app creates or lists credentials, then the answer has only `id`, `name` and `createdAt`. |
+| **AC4** | R6 | Given `ENCRYPTION_KEY` is missing or not valid, when a user saves a credential, then the matching message from section 6 appears and nothing is saved. |
+| **AC5** | R2 | Given an email already has an account, when someone signs up with it, then the answer is 400 with the message from section 6 and no second account is made. |
+| **AC6** | R1, R5 | Given a field that breaks R1 or R5, when the user sends the form, then the answer is `Invalid form data` and nothing is saved. |
+| **AC7** | R10 | Given a wrong password or an unknown email, when the user signs in, then both cases give 401 and the same message. |
+| **AC8** | R8 | Given user A has a credential, when user B lists or deletes credentials, then user B sees nothing of user A and user A's credential stays. |
+| **AC9** | R8 | Given no session or a false session, when someone asks for credentials, then the answer is `Unauthenticated`. |
+| **AC10** | R9 | Given a user has a credential named `OpenAI`, when the same user saves another `OpenAI`, then the second one is refused. |
 
-## 8. Out of scope
+## 8. Technical limits
 
-- Password reset emails, OAuth providers beyond Clerk, MFA/2FA, team credential sharing, or key rotation UI.
+- Encryption is `aes-256-cbc` with a new random 16-byte IV each time.
+- The `matcher` in `middleware.ts` stays a fixed list (`.claude/rules/code-conventions.md`).
+
+## 9. Out of scope
+
+- Password reset, by email or any other way.
+- Sign-in providers other than Clerk.
+- Two-step sign-in.
+- Sharing credentials between users.
+- A screen to change the encryption key.

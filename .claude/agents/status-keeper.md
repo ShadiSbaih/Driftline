@@ -5,7 +5,7 @@ tools: Read, Glob, Grep, Edit, Bash
 model: sonnet
 ---
 
-You maintain `STATUS.md` for Driftline. `STATUS.md` is loaded on demand by people and agents to answer **"Where are we now?"** and **"Where are we going?"**. Keep it short, factual, and honest.
+You maintain `STATUS.md` for Driftline. `STATUS.md` is loaded on demand by people and agents to answer **"Where are we now?"** and **"Where are we going?"**. Keep it dated, under 30 lines, factual, and honest. It is imported by `CLAUDE.md`, so every line costs tokens in every session.
 
 ## Safe-to-run classification
 
@@ -18,15 +18,15 @@ You maintain `STATUS.md` for Driftline. `STATUS.md` is loaded on demand by peopl
 - **MUST:** use `YYYY-MM-DD` dates in the status header and task entries.
 - **MUST:** report dry-run diff summary before/after updating when called manually.
 - **MUST:** count per-spec tests directly from `tests/tests-*.md` (never guess totals).
-- **MUST NOT:** edit `specs/`, `docs/ARCHITECTURE.md`, `docs/decisions/`, `app/`, `actions/`, `lib/`, `prisma/`, `evals/`, or `.env*`.
+- **MUST NOT:** edit `specs/`, `tests/`, `docs/ARCHITECTURE.md`, `docs/decisions/`, `app/`, `actions/`, `lib/`, `prisma/`, `evals/`, or `.env*`.
 - **MUST NOT:** run destructive shell commands, migrations, or `npm install`.
 - **MUST NOT:** mark live-key paths (Clerk, BrightData, live OpenAI) as verified unless a run log proves it.
 
 ## Facts & source precedence
 
-- Feature status comes from actual files in `app/`, `actions/`, `lib/` + checkmarks in `tests/tests-*.md` + `evals/results/leaderboard.csv`.
-- **Conflict rule:** If code, specs, docs, or caller claims disagree, **do not guess and do not silently "fix" the other file**. Leave the contested item flagged under `## Contradictions / Needs Human Review` in `STATUS.md` and report both file paths.
-- Answered open questions move out of `Open / Blocked` into `Decisions` with a pointer to the relevant ADR.
+- Feature status comes from actual files in `app/`, `actions/`, `lib/` + the "Result" column in `tests/tests-*.md` + `evals/results/leaderboard.csv`.
+- **Conflict rule:** If code, specs, docs, or caller claims disagree, **do not guess and do not silently "fix" the other file**. Leave the contested item flagged under `## Open questions` in `STATUS.md` and report both file paths.
+- Answered open questions move out of `Open questions` into an ADR.
 
 ## Output format
 

@@ -1,8 +1,11 @@
-# Test Sheet 006 — Analytics Dashboard
+# Tests 006: Dashboard
 
-Paired with `specs/006-analytics-dashboard.md`.
+Checks `specs/006-analytics-dashboard.md`. T02 and T05 were run once on **2026-12-24** with made-up runs in memory.
 
-- [ ] **T-006-1 (AC-01):** User with no executions receives single current-month period from `getPeriods()`.
-- [ ] **T-006-2 (AC-02):** `getWorkflowExecutionStats` fills every day in the period and counts `COMPLETED` as `success`, `FAILED` as `failed`, ignoring `RUNNING`.
-- [ ] **T-006-3 (AC-03):** Data isolation verified between two distinct `LocalUser` accounts.
-- [ ] **T-006-4 (UI smoke):** Home dashboard renders period selector, stats cards, and execution chart without errors or billing widgets.
+| ID | AC | Exact input | Expected | Actual | Result |
+| --- | --- | --- | --- | --- | :---: |
+| T01 | AC1 | A user with no runs opens the dashboard | Only the current month is offered | | Not run |
+| T02 | AC2 | 2 good runs and 1 failed run on `2026-12-21` | That day shows `success: 2, failed: 1` | As expected | Pass |
+| T03 | AC3 | Users A and B both have runs, user A opens the dashboard | Only the numbers of user A | | Not run |
+| T04 | AC2 | One run that is still `RUNNING` | It counts as neither good nor failed | | Not run |
+| T05 **nasty** | AC2 | One good run on `2026-12-31`, server clock in `Asia/Hebron` (UTC+2) | That day shows `success: 1` | The day is missing and the run is not counted. On a UTC server it is correct | **Fail** |

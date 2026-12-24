@@ -71,6 +71,7 @@
     "postinstall": "prisma generate",
     "start": "next start",
     "test:integration": "tsx --tsconfig scripts/tsconfig.test.json scripts/integration-test.ts",
+    "test:specs": "tsx --tsconfig scripts/tsconfig.spec.json scripts/spec-tests.ts",
     "typecheck": "tsc --noEmit"
   },
   "version": "0.1.0"

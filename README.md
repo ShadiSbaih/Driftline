@@ -448,7 +448,7 @@ Visit [http://localhost:3000](http://localhost:3000), register at `/sign-up`, an
 ## Security Model
 
 - **Encryption at Rest:** Credentials use AES-256-CBC with per-record random 16-byte IVs and server-only `ENCRYPTION_KEY`. Both `createCredential` and `getCredentials` project `{ id, name, createdAt }` only — never returning `value`.
-- **SSRF Guard:** `assertPublicUrl` runs before outbound browser navigation (`Launch Browser`, `Navigate to URL`) and webhook POSTs (`Deliver via Webhook`), blocking loopback, RFC1918, link-local (`169.254.0.0/16`), `::1`, `fe80:`, and non-`http(s)` protocols unless `ALLOW_PRIVATE_URLS=true`.
+- **SSRF Guard:** `assertPublicUrl` runs before outbound browser navigation (`Launch Browser`, `Navigate to URL`) and webhook POSTs (`Deliver via Webhook`), blocking loopback, RFC1918, link-local (`169.254.0.0/16`), `0.0.0.0/8`, `::1`, `fe80:`, IPv4 addresses written as IPv6, and non-`http(s)` protocols unless `ALLOW_PRIVATE_URLS=true`.
 - **Constant-Time Trigger Auth:** Both `/api/workflows/cron` and `/api/workflows/execute` enforce `Authorization: Bearer <API_SECRET>` checked with `crypto.timingSafeEqual`.
 - **Cookie & Ownership Hygiene:** Local JWT cookies set `httpOnly`, `sameSite: "lax"`, and `secure` in production. Every Server Action scopes Prisma operations to `userId` from `requireAuth()`.
 - **Known Dependency Note:** `npm` reports a security advisory for `next@14.2.5`; upgrading to a patched Next.js release is tracked in [`STATUS.md`](STATUS.md).
@@ -465,7 +465,8 @@ Visit [http://localhost:3000](http://localhost:3000), register at `/sign-up`, an
 | `npm run build` | Compile production Next.js bundle |
 | `npm run eval:code` | Deterministic code-grader checks ($0): DAG planner (`3/3`) + fallback contract (`json_validity`, `schema_accuracy`) |
 | `npm run eval:ai` | Live AI eval harness (`--trials K`, `--max-cost-usd`, optional `--ai-judge`, `leaderboard.csv` + human calibration CSV) |
-| `npm run test:integration` | End-to-end execution test against a local HTTP fixture (`127.0.0.1:3456`; needs `.env.local` with `ALLOW_PRIVATE_URLS=true` and Chromium) |
+| `npm run test:specs` | Automatic tests of specs 001 and 003. No database and no keys |
+| `npm run test:integration` | **Deletes all rows of the connected database.** End-to-end execution test against a local HTTP fixture (`127.0.0.1:3456`; needs `.env.local` with `ALLOW_PRIVATE_URLS=true` and Chromium) |
 
 ### Eval Dimensions (`evals/rubric.md`)
 
@@ -496,8 +497,10 @@ prisma/                 PostgreSQL (Neon) schema (6 models) and migrations
 schema/ · types/        Zod schemas and shared TypeScript contracts
 scripts/                End-to-end fixture integration test
 evals/                  cases.json, rubric.md, run_evals.ts, results/leaderboard.csv
-docs/                   PRODUCT, ARCHITECTURE, STATUS, RELEASE, CONTEXT-AUDIT, ADRs, screenshots
-specs/                  Feature specs (001–006) and paired test sheets
+STATUS.md               Where the project is today
+EVIDENCE.md             Proof that the brain works (stranger test, traps, trace, review)
+docs/                   PRODUCT, ARCHITECTURE, RELEASE, CONTEXT-AUDIT, ADRs, screenshots
+specs/ · tests/         Feature specs (001–006) and one test sheet for each
 .claude/                Testable rules, explicit skills, agents, Node hooks, settings.json
 .github/workflows/      CI pipeline (ci.yml)
 ```

@@ -14,15 +14,13 @@ All specs below were **reverse-engineered from actual Driftline code** (`docs/CO
 | `005` | [Cron Scheduling & Trigger API](005-cron-scheduling-and-api.md) | [tests-005.md](../tests/tests-005.md) | Implemented (hardened) |
 | `006` | [Analytics Dashboard](006-analytics-dashboard.md) | [tests-006.md](../tests/tests-006.md) | Implemented |
 
-## Required spec structure (6 components + EARS + scope)
+## IDs
 
-1. **North Star** (measurable end goal)
-2. **Users** (role, device, language, auth level)
-3. **User stories** (including technical workflow/CRUD implied)
-4. **Data fields** (name, required, type, rules, example)
-5. **Business rules** (distinct from AI/agent instructions)
-6. **Acceptance criteria** (`Given / When / Then`)
-7. **Technical requirements & constraints**
-8. **Out of scope**
+- `R1` is a business rule, `AC1` is an acceptance criterion, `T01` is a test. Each number belongs to its own spec, so from outside we write `001/AC3`.
+- Every AC names its rule. Every test names its AC. Every spec names its ADRs in the line "Decisions".
 
-Use `/spec-review <spec-path>` to audit any spec before implementation.
+## Required parts of a spec
+
+North Star, users, user stories, data fields, business rules, exact messages (when the user sees any), acceptance criteria (given / when / then), technical limits, out of scope.
+
+Use `/spec-review <spec-path>` to check a spec before you build it.
