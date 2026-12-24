@@ -5,7 +5,7 @@
 ## Done
 - All six features are built (`specs/README.md`).
 - Spec 001: 12 of 13 tests pass, also AC3 (a saved secret is never shown). See `tests/tests-001.md`.
-- Spec 003: the URL guard was fixed on 2026-12-24. See `tests/tests-003.md`.
+- Spec 003: 10 of 11 tests pass, 1 was checked by hand. The URL guard was fixed on 2026-12-24. See `tests/tests-003.md`.
 - Neon, Clerk and Browserless worked when the owner tried them by hand, before 2026-12-22. No log was kept.
 
 ## In progress

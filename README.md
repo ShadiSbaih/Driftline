@@ -448,7 +448,7 @@ Visit [http://localhost:3000](http://localhost:3000), register at `/sign-up`, an
 ## Security Model
 
 - **Encryption at Rest:** Credentials use AES-256-CBC with per-record random 16-byte IVs and server-only `ENCRYPTION_KEY`. Both `createCredential` and `getCredentials` project `{ id, name, createdAt }` only — never returning `value`.
-- **SSRF Guard:** `assertPublicUrl` runs before outbound browser navigation (`Launch Browser`, `Navigate to URL`) and webhook POSTs (`Deliver via Webhook`), blocking loopback, RFC1918, link-local (`169.254.0.0/16`), `0.0.0.0/8`, `::1`, `fe80:`, IPv4 addresses written as IPv6, and non-`http(s)` protocols unless `ALLOW_PRIVATE_URLS=true`.
+- **SSRF Guard:** `assertPublicUrl` runs before outbound browser navigation (`Launch Browser`, `Navigate to URL`) and webhook POSTs (`Deliver via Webhook`), blocking loopback, RFC1918, link-local (`169.254.0.0/16`), `0.0.0.0/8`, `::1`, `fe80:`, `fc00::/7`, IPv4 addresses written as IPv6, and non-`http(s)` protocols unless `ALLOW_PRIVATE_URLS=true`.
 - **Constant-Time Trigger Auth:** Both `/api/workflows/cron` and `/api/workflows/execute` enforce `Authorization: Bearer <API_SECRET>` checked with `crypto.timingSafeEqual`.
 - **Cookie & Ownership Hygiene:** Local JWT cookies set `httpOnly`, `sameSite: "lax"`, and `secure` in production. Every Server Action scopes Prisma operations to `userId` from `requireAuth()`.
 - **Known Dependency Note:** `npm` reports a security advisory for `next@14.2.5`; upgrading to a patched Next.js release is tracked in [`STATUS.md`](STATUS.md).

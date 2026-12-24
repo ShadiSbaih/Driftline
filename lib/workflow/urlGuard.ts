@@ -40,7 +40,10 @@ function unwrapMappedIpv4(ip: string): string {
 }
 
 function isPrivateIp(ip: string): boolean {
-  if (ip === "::1" || ip.toLowerCase().startsWith("fe80:")) return true;
+  if (ip === "::1" || ip === "::" || ip.toLowerCase().startsWith("fe80:"))
+    return true;
+  // fc00::/7: private IPv6 networks (addresses that start with fc or fd).
+  if (/^f[cd][0-9a-f]{2}:/i.test(ip)) return true;
   const n = ipv4ToInt(unwrapMappedIpv4(ip));
   if (n === null) return false;
   return PRIVATE_RANGES.some(([lo, hi]) => n >= lo && n <= hi);

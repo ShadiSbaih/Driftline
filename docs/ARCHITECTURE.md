@@ -59,7 +59,7 @@ flowchart LR
 | --- | --- | --- |
 | Auth | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` unset | Local bcrypt + JWT cookie (`LocalUser` model) |
 | Browser | `BRIGHTDATA_WS_URL` / `BRIGHTDATA_PROXY_*` unset | Local headless Puppeteer Chromium |
-| AI Extraction | No node credential & `OPENAI_API_KEY` unset | Returns tutorial `mockExtractedData` JSON |
+| AI Extraction | No credential on the node, and `AI_API_KEY` and `OPENAI_API_KEY` unset | Returns tutorial `mockExtractedData` JSON |
 | Database | Required (`DATABASE_URL`) | Neon PostgreSQL (`postgresql://...`, SSL required) |
 
 ## One run, step by step

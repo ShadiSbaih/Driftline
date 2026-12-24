@@ -1,72 +1,45 @@
-# Driftline — Project Brain Index
+# Driftline: front page of the project brain
 
-<!-- Loaded at the start of every session. Keep it short (index, not data warehouse).
-     Apply the line test: "If I delete this line, could an agent make a mistake?" -->
+Driftline is a free, visual builder for web-scraping workflows: drag steps, connect them, run them.
 
-## What this project is
+This file only points. Each fact lives in one place, so follow the link and do not copy it here.
 
-Driftline is a personal, free visual web-scraping workflow builder (no billing, credits, or Stripe).
-Stack: Next.js 14.2.5 (App Router, TypeScript), Prisma 5.22 + PostgreSQL (Neon), React Flow, Tailwind/shadcn, Puppeteer + Cheerio, optional Clerk auth, optional OpenAI-compatible AI (`AI_BASE_URL` / `AI_MODEL` / `AI_API_KEY`, default `gpt-4o-mini`).
+@STATUS.md
 
-## The 4 Brain Questions (routing)
+## Rules
 
-| Question | Go to |
+1. Read the spec in `specs/` before you change code. If the task has no spec, or is in "Out of scope", stop and say so.
+2. Never break a decision in `docs/decisions/`. If I ask you to, stop, name the ADR and its reason, and ask me.
+3. If two files disagree, or a file and the code disagree, stop and show me both. Do not guess.
+4. Plan first: 4 to 6 small tasks, then wait for my "go". Fix only what I asked. Suggest extras, do not build them.
+5. Ask me before you add a dependency or a file, or change `prisma/`, `lib/auth.ts`, `lib/encryption.ts` or `lib/workflow/urlGuard.ts`.
+6. Never read or write `.env` or `.env.local`. Never put secrets or real personal data in any file.
+7. Never reset the database, and never run `npm run test:integration` on a database with real data: it deletes every row.
+8. A task is done when its checks pass (`.claude/rules/testing-and-validation.md`) and `STATUS.md` is true today. Then tell me: what changed, which ACs, which tests.
+
+## Where to find things
+
+| Question | File |
 | --- | --- |
-| Why does this project exist? / Main goal? | `docs/PRODUCT.md` |
-| Where are we now? (verified, gaps, risks) | `STATUS.md` |
-| Where are we going? (next priorities) | `STATUS.md` (section "Next") + `specs/README.md` |
-| How is it built & why? | `docs/ARCHITECTURE.md` + `docs/decisions/README.md` |
+| Why do we build this? For whom? What does a word mean? | `docs/PRODUCT.md` |
+| Why did we choose this? | `docs/decisions/README.md` (ADR-001 to ADR-006) |
+| What must a feature do? | `specs/README.md` (specs 001 to 006) |
+| Is it tested? | `tests/` (one sheet for each spec) |
+| How is it built? How do I add a feature? | `docs/ARCHITECTURE.md` |
+| Where are we now? What is next? | `STATUS.md` |
+| Does this brain work? | `EVIDENCE.md`, `docs/DEMO.md` |
+| How should the screens look? | `docs/DESIGN.md` |
+| How do we release? | `docs/RELEASE.md` |
+| How good is the AI step? | `evals/README.md`, `evals/rubric.md` |
+| Old contradictions and old notes (history, not truth) | `docs/CONTEXT-AUDIT.md`, `docs/archive/` |
 
-## Where the truth is
+## Rules for one area
 
-- Feature specs live in `specs/` (`001`–`006`, one file per feature). Test sheets live in `tests/tests-*.md`.
-- **Conflict rule:** If docs, specs, or notes disagree with code, **stop and report both files** — do not guess. Treat the actual code as the newer source of truth until a human approves updating the spec/doc.
-- Superseded history: `docs/archive/FRONTEND-NOTES.legacy.md` (read only for historical audit — never treat as truth). Conflict log: `docs/CONTEXT-AUDIT.md`.
+Read only the one you need: `.claude/rules/`
+(`workflow-engine.md`, `security-boundaries.md`, `database-and-migrations.md`, `code-conventions.md`, `design-system.md`, `testing-and-validation.md`).
 
-## Where the code is
+## Helpers
 
-- `app/` — App Router pages (`(auth)`, `(dashboard)`, `workflow/editor`, `workflow/runs`, `setup`) and API routes (`app/api/auth/*`, `app/api/workflows/cron`, `app/api/workflows/execute`).
-- `actions/` — Server Actions (`workflows/`, `credentials/`, `analytics/`).
-- `lib/workflow/` — `executionPlan.ts`, `executeWorkflow.ts`, `browser.ts`, `urlGuard.ts`, `createFlowNode.ts`.
-- `lib/workflow/task/` — 12 UI task definitions + `registry.tsx`.
-- `lib/workflow/executor/` — 12 server-only executors + `registry.ts`.
-- `lib/` — `auth.ts`, `encryption.ts`, `prisma.ts`, `log.ts`, `analytics/period.ts`.
-- `prisma/` — `schema.prisma` (6 PostgreSQL / Neon models) + `migrations/`.
-- `schema/` — Zod input schemas (`workflows.ts`, `credential.ts`).
-- `types/` — Shared TS types (`task.ts`, `workflow.ts`, `executor.ts`, `appNode.ts`, `log.ts`, `analytics.ts`).
-- `scripts/` — `integration-test.ts` (end-to-end keyless test against local fixture server `127.0.0.1:3456`).
-- `evals/` — Evaluation suite (`cases.json`, `rubric.md`, `run_evals.ts`, `results/`).
-
-## Rules & specialized docs (read only what the task needs)
-
-- Workflow engine & registries: `.claude/rules/workflow-engine.md`
-- Security, SSRF, secrets & auth: `.claude/rules/security-boundaries.md`
-- Prisma & PostgreSQL (Neon) schema rules: `.claude/rules/database-and-migrations.md`
-- Next.js / TypeScript conventions: `.claude/rules/code-conventions.md`
-- Design system & UI tokens: `.claude/rules/design-system.md` (source: `docs/DESIGN.md`)
-- Validation & eval requirements: `.claude/rules/testing-and-validation.md`
-- Release cycle & format: `docs/RELEASE.md`
-- Skills policy (slash-command only): `.claude/skills/skills.md`
-- Agents: `.claude/agents/status-keeper.md`, `.claude/agents/spec-reviewer.md`, `.claude/agents/eval-runner.md`
-- MCP template (read-only default): `.mcp.json`
-
-## How we work (every task)
-
-1. Read the named spec in `specs/` before changing any code.
-2. If anything in the spec is unclear or conflicts with code, **ASK — do not guess**.
-3. Plan first: give a short numbered plan (4–6 small tasks) and wait for `"go"`.
-4. Work one small step at a time; report which checks/tests to run after each step.
-5. Fix only what was asked; do not rewrite or "improve" working parts.
-6. Never add features not in a spec — suggest them instead.
-
-## Boundaries
-
-- **Always:** enforce `userId` ownership in Server Actions; follow `.claude/rules/design-system.md` (`docs/DESIGN.md`) for UI changes; use invented test data only; run `npm run eval:code` after touching `extractDataWithAiExecutor.ts` or `executionPlan.ts`.
-- **Ask first:** adding a new dependency or file; changing `prisma/schema.prisma` or `migrations/`; changing `lib/workflow/urlGuard.ts`, `lib/encryption.ts`, or `lib/auth.ts`.
-- **Never:** read/commit `.env` or `.env.local` or hard-code secrets; edit database tables or reset migrations directly; put real personal data in `evals/cases.json`; re-introduce Stripe/billing/credits (`ADR-004`).
-
-## Definition of Done & when you finish a step
-
-A task is done only when relevant checks pass (`typecheck`, `lint`, `eval:code`, and `test:integration` when the engine/DB changed) and `STATUS.md` reflects any change in feature status or known gaps.
-After each step report: (1) what changed in 2–3 lines, (2) which acceptance criteria it covers, (3) which tests/evals to run.
-For release notes, follow `docs/RELEASE.md` or invoke `/release-notes`.
+- Skills, started by name: `/add-workflow-task`, `/spec-review`, `/release-notes` (`.claude/skills/skills.md`).
+- Agents: `status-keeper`, `spec-reviewer`, `eval-runner` (`.claude/agents/`).
+- Hooks in `.claude/hooks/` protect secrets and old migrations, and ask me before a spec changes.
